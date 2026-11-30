@@ -1,523 +1,677 @@
-```javascript
-// =====================================
-// GREENCHARGE EV CHARGING WEBSITE
-// =====================================
+// ===================================
+// VOLROT - EV CHARGING NETWORK
+// ===================================
 
-// INITIAL CHARGING STATIONS
+// CITY LOCATIONS
 
-const initialStations = [
-    {
-        id: 1,
-        name: "GreenCharge Ahmedabad",
-        city: "Ahmedabad",
-        address: "SG Highway",
-        type: "DC Fast Charger",
-        count: 5,
-        price: 15,
-        status: "Available"
-    },
-    {
-        id: 2,
-        name: "GreenCharge Vadodara",
-        city: "Vadodara",
-        address: "Alkapuri",
-        type: "CCS2",
-        count: 4,
-        price: 16,
-        status: "Available"
-    },
-    {
-        id: 3,
-        name: "GreenCharge Hyderabad",
-        city: "Hyderabad",
-        address: "Hitech City",
-        type: "DC Fast Charger",
-        count: 3,
-        price: 18,
-        status: "Busy"
-    },
-    {
-        id: 4,
-        name: "GreenCharge Kutch",
-        city: "Kutch",
-        address: "Bhuj",
-        type: "AC",
-        count: 2,
-        price: 14,
-        status: "Available"
-    },
-    {
-        id: 5,
-        name: "GreenCharge Rajkot",
-        city: "Rajkot",
-        address: "Kalawad Road",
-        type: "CCS2",
-        count: 4,
-        price: 15,
-        status: "Available"
-    },
-    {
-        id: 6,
-        name: "GreenCharge Surat",
-        city: "Surat",
-        address: "Adajan",
-        type: "DC Fast Charger",
-        count: 5,
-        price: 17,
-        status: "Available"
-    },
-    {
-        id: 7,
-        name: "GreenCharge Gandhinagar",
-        city: "Gandhinagar",
-        address: "Infocity",
-        type: "CCS2",
-        count: 3,
-        price: 16,
-        status: "Available"
-    },
-    {
-        id: 8,
-        name: "GreenCharge Anand",
-        city: "Anand",
-        address: "Vallabh Vidyanagar",
-        type: "AC",
-        count: 2,
-        price: 14,
-        status: "Busy"
-    },
-    {
-        id: 9,
-        name: "GreenCharge Surendranagar",
-        city: "Surendranagar",
-        address: "Wadhwan Road",
-        type: "AC",
-        count: 2,
-        price: 14,
-        status: "Available"
-    }
-];
+const cities = {
+    Ahmedabad: [23.0225, 72.5714],
+    Rajkot: [22.3039, 70.8022],
+    Surendranagar: [22.7271, 71.6486],
+    Bhuj: [23.2419, 69.6669],
+    Vadodara: [22.3072, 73.1812],
+    Hyderabad: [17.3850, 78.4867],
+    Surat: [21.1702, 72.8311],
+    Jamnagar: [22.4707, 70.0577]
+};
 
 
-// =====================================
-// LOCAL STORAGE
-// =====================================
+// ===================================
+// MAP INITIALIZATION
+// ===================================
 
-function getData(key, fallback = []) {
-    try {
-        const value = JSON.parse(localStorage.getItem(key));
-        return value === null ? fallback : value;
-    } catch {
-        return fallback;
-    }
-}
+let map = L.map('map').setView(cities.Ahmedabad, 12);
 
-function saveData(key, data) {
-    localStorage.setItem(key, JSON.stringify(data));
-}
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
 
-if (!localStorage.getItem("gc_stations")) {
-    saveData("gc_stations", initialStations);
-}
+let markers = L.layerGroup().addTo(map);
+
+let stations = [];
+
+let currentCity = "Ahmedabad";
+
+let userMarker = null;
 
 
-// =====================================
-// GET CHARGING STATIONS
-// =====================================
+// ===================================
+// GET REAL EV CHARGING STATIONS
+// ===================================
 
-function getStations() {
-    return getData("gc_stations");
-}
+async function findStations() {
 
+    const city = document.getElementById("citySelect").value;
 
-// =====================================
-// SEARCH STATIONS
-// =====================================
+    currentCity = city;
 
-function searchStations() {
+    const coordinates = cities[city];
 
-    const searchInput = document
-        .getElementById("searchCity");
+    map.setView(coordinates, 12);
 
-    if (!searchInput) return;
+    markers.clearLayers();
 
-    const search = searchInput.value
-        .toLowerCase()
-        .trim();
+    const stationList = document.getElementById("stationList");
 
-    const stations = getStations();
+    stationList.innerHTML = "<p>Searching real charging locations...</p>";
 
-    const filtered = stations.filter(station =>
-        station.city.toLowerCase().includes(search) ||
-        station.name.toLowerCase().includes(search)
+    const query = `
+    [out:json][timeout:25];
+
+    (
+      node["amenity"="charging_station"]
+      (around:15000,${coordinates[0]},${coordinates[1]});
+
+      way["amenity"="charging_station"]
+      (around:15000,${coordinates[0]},${coordinates[1]});
+
+      relation["amenity"="charging_station"]
+      (around:15000,${coordinates[0]},${coordinates[1]});
     );
 
-    displayStations(filtered);
+    out center tags;
+    `;
+
+    const url = "https://overpass-api.de/api/interpreter";
+
+    try {
+
+        const response = await fetch(url, {
+            method: "POST",
+            body: query
+        });
+
+        if (!response.ok) {
+            throw new Error("Map service unavailable");
+        }
+
+        const data = await response.json();
+
+        stations = data.elements.map(item => {
+
+            const tags = item.tags || {};
+
+            return {
+
+                id: item.id,
+
+                name: tags.name || tags.operator || "EV Charging Station",
+
+                operator: tags.operator || "Not specified",
+
+                address:
+                    tags["addr:street"] ||
+                    tags["addr:suburb"] ||
+                    tags["addr:city"] ||
+                    city,
+
+                lat: item.lat || item.center?.lat,
+
+                lng: item.lon || item.center?.lon,
+
+                availability: "Unknown"
+
+            };
+
+        }).filter(s => s.lat && s.lng);
+
+        showStations();
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        stationList.innerHTML = `
+            <p>Charging station data is temporarily unavailable.
+            Please try again later.</p>
+        `;
+
+    }
+
 }
 
 
-// =====================================
-// DISPLAY STATIONS
-// =====================================
+// ===================================
+// SHOW STATIONS ON MAP
+// ===================================
 
-function displayStations(list = getStations()) {
+function showStations() {
 
-    const container = document
-        .getElementById("stationContainer");
+    markers.clearLayers();
 
-    if (!container) return;
+    const stationList = document.getElementById("stationList");
 
-    if (list.length === 0) {
-        container.innerHTML = "<p>No charging stations found.</p>";
+    stationList.innerHTML = "";
+
+    if (stations.length === 0) {
+
+        stationList.innerHTML = `
+            <p>No mapped charging stations found.
+            Try another city.</p>
+        `;
+
         return;
+
     }
 
-    container.innerHTML = list.map(station => {
+    stations.forEach((station, index) => {
 
-        const statusClass =
-            station.status === "Available"
-                ? "available"
-                : station.status === "Busy"
-                    ? "busy"
-                    : "offline";
+        const marker = L.marker([
+            station.lat,
+            station.lng
+        ]).addTo(markers);
 
-        return `
-        <div class="card">
-
+        marker.bindPopup(`
             <h3>${escapeHTML(station.name)}</h3>
 
-            <p>📍 ${escapeHTML(station.city)}</p>
+            <p>Operator: ${escapeHTML(station.operator)}</p>
+
+            <p>Address: ${escapeHTML(station.address)}</p>
+
+            <p>Status: Availability unknown</p>
+
+            <button onclick="bookStation(${index})">
+                Book Request
+            </button>
+        `);
+
+        const card = document.createElement("div");
+
+        card.className = "feature-card";
+
+        card.innerHTML = `
+
+            <h3>⚡ ${escapeHTML(station.name)}</h3>
 
             <p>${escapeHTML(station.address)}</p>
 
-            <p>⚡ ${escapeHTML(station.type)}</p>
+            <p>Operator: ${escapeHTML(station.operator)}</p>
 
-            <p>🔌 ${station.count} Chargers</p>
+            <p>Status: Unknown</p>
 
-            <p>💰 ₹${station.price}/kWh</p>
+            <button onclick="focusStation(${index})">
+                View on Map
+            </button>
 
-            <p class="${statusClass}">
-                ${escapeHTML(station.status)}
-            </p>
-
-            <button class="btn"
-                onclick="bookStation(${station.id})">
+            <button onclick="bookStation(${index})">
                 Book Now
             </button>
 
-        </div>
         `;
-    }).join("");
+
+        stationList.appendChild(card);
+
+    });
+
 }
 
 
-// =====================================
-// HTML SECURITY
-// =====================================
+// ===================================
+// FOCUS STATION
+// ===================================
 
-function escapeHTML(value) {
+function focusStation(index) {
 
-    return String(value ?? "").replace(
-        /[&<>"']/g,
-        character => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        })[character]
+    const station = stations[index];
+
+    map.setView([
+        station.lat,
+        station.lng
+    ], 17);
+
+    markers.eachLayer(marker => {
+
+        const position = marker.getLatLng();
+
+        if (
+            position.lat === station.lat &&
+            position.lng === station.lng
+        ) {
+
+            marker.openPopup();
+
+        }
+
+    });
+
+}
+
+
+// ===================================
+// SEARCH CITY STATIONS
+// ===================================
+
+document.getElementById("citySelect")
+.addEventListener("change", findStations);
+
+
+// ===================================
+// SEARCH STATION BY NAME
+// ===================================
+
+document.getElementById("stationSearch")
+.addEventListener("input", function () {
+
+    const search = this.value.toLowerCase();
+
+    const filtered = stations.filter(station =>
+
+        station.name.toLowerCase().includes(search) ||
+
+        station.address.toLowerCase().includes(search) ||
+
+        station.operator.toLowerCase().includes(search)
+
     );
+
+    const originalStations = stations;
+
+    stations = filtered;
+
+    showStations();
+
+    stations = originalStations;
+
+});
+
+
+// ===================================
+// USER CURRENT LOCATION
+// ===================================
+
+function getMyLocation() {
+
+    if (!navigator.geolocation) {
+
+        alert("Location is not supported by your browser.");
+
+        return;
+
+    }
+
+    navigator.geolocation.getCurrentPosition(
+
+        function (position) {
+
+            const lat = position.coords.latitude;
+
+            const lng = position.coords.longitude;
+
+            map.setView([lat, lng], 14);
+
+            if (userMarker) {
+
+                map.removeLayer(userMarker);
+
+            }
+
+            userMarker = L.marker([lat, lng]).addTo(map);
+
+            userMarker.bindPopup("📍 Your Current Location").openPopup();
+
+            findNearbyStations(lat, lng);
+
+        },
+
+        function () {
+
+            alert("Please allow location permission.");
+
+        },
+
+        {
+            enableHighAccuracy: true,
+            timeout: 15000
+        }
+
+    );
+
 }
 
 
-// =====================================
+// ===================================
+// FIND NEARBY STATIONS
+// ===================================
+
+async function findNearbyStations(lat, lng) {
+
+    const query = `
+    [out:json][timeout:25];
+
+    node["amenity"="charging_station"]
+    (around:10000,${lat},${lng});
+
+    out tags;
+    `;
+
+    try {
+
+        const response = await fetch(
+            "https://overpass-api.de/api/interpreter",
+            {
+                method: "POST",
+                body: query
+            }
+        );
+
+        const data = await response.json();
+
+        stations = data.elements.map(item => ({
+
+            id: item.id,
+
+            name: item.tags?.name || "EV Charging Station",
+
+            operator: item.tags?.operator || "Not specified",
+
+            address: item.tags?.["addr:street"] || "Address not listed",
+
+            lat: item.lat,
+
+            lng: item.lon,
+
+            availability: "Unknown"
+
+        })).filter(s => s.lat && s.lng);
+
+        showStations();
+
+    }
+
+    catch (error) {
+
+        alert("Nearby station data could not be loaded.");
+
+    }
+
+}
+
+
+// ===================================
 // BOOKING SYSTEM
-// =====================================
+// ===================================
 
-function bookStation(id) {
+function bookStation(index) {
 
-    const stations = getStations();
+    const station = stations[index];
 
-    const station = stations.find(s => s.id === id);
+    if (!station) return;
 
-    if (!station) {
-        alert("Station not found!");
-        return;
-    }
+    document.getElementById("bookingCity").value =
+        currentCity;
 
-    if (station.status !== "Available" ||
-        Number(station.count) <= 0) {
+    document.getElementById("booking")
+    .scrollIntoView({ behavior: "smooth" });
 
-        alert("Charging station is not available!");
-        return;
-    }
+    document.getElementById("customerName").focus();
 
-    const name = prompt("Enter your name:");
-
-    if (!name || !name.trim()) return;
-
-    const date = prompt(
-        "Enter booking date and time:"
+    alert(
+        "Selected station: " + station.name +
+        "\nPlease complete the booking form."
     );
 
-    if (!date || !date.trim()) return;
+    localStorage.setItem(
+        "volrot_selected_station",
+        JSON.stringify(station)
+    );
 
-    const bookings = getData("gc_bookings");
+}
 
-    bookings.push({
+
+// ===================================
+// SUBMIT BOOKING
+// ===================================
+
+document.getElementById("bookingForm")
+.addEventListener("submit", function (event) {
+
+    event.preventDefault();
+
+    const booking = {
 
         id: Date.now(),
 
-        name: name.trim(),
+        name: document.getElementById("customerName").value,
 
-        station: station.name,
+        email: document.getElementById("customerEmail").value,
 
-        city: station.city,
+        phone: document.getElementById("customerPhone").value,
 
-        date: date.trim(),
+        city: document.getElementById("bookingCity").value,
+
+        date: document.getElementById("bookingDate").value,
+
+        time: document.getElementById("bookingTime").value,
+
+        station: JSON.parse(
+            localStorage.getItem("volrot_selected_station") || "null"
+        )?.name || "Station not selected",
 
         status: "Pending"
 
-    });
+    };
 
-    saveData("gc_bookings", bookings);
-
-    alert("Your booking request has been submitted!");
-}
-
-
-// =====================================
-// REVIEW RATING SYSTEM
-// =====================================
-
-let selectedRating = 0;
-
-function initializeRating() {
-
-    const stars = document.querySelectorAll(
-        "#rating span"
+    let bookings = JSON.parse(
+        localStorage.getItem("volrot_bookings") || "[]"
     );
 
-    stars.forEach(star => {
+    bookings.push(booking);
 
-        star.addEventListener("click", function () {
-
-            selectedRating = Number(
-                this.dataset.value
-            );
-
-            updateStars();
-
-        });
-
-    });
-
-}
-
-function updateStars() {
-
-    document.querySelectorAll("#rating span")
-        .forEach(star => {
-
-            const value = Number(star.dataset.value);
-
-            star.style.color =
-                value <= selectedRating
-                    ? "orange"
-                    : "#aaa";
-
-        });
-
-}
-
-
-// =====================================
-// SUBMIT REVIEW
-// =====================================
-
-function initializeReviewForm() {
-
-    const form = document.getElementById("reviewForm");
-
-    if (!form) return;
-
-    form.addEventListener("submit", function(event) {
-
-        event.preventDefault();
-
-        const name = document
-            .getElementById("userName").value.trim();
-
-        const station = document
-            .getElementById("reviewStation").value;
-
-        const reviewText = document
-            .getElementById("reviewText").value.trim();
-
-        if (!selectedRating) {
-            alert("Please select a star rating!");
-            return;
-        }
-
-        if (!station || !name || !reviewText) {
-            alert("Please fill all fields!");
-            return;
-        }
-
-        const reviews = getData("gc_reviews");
-
-        reviews.push({
-
-            id: Date.now(),
-
-            name: name,
-
-            station: station,
-
-            rating: selectedRating,
-
-            text: reviewText,
-
-            approved: false
-
-        });
-
-        saveData("gc_reviews", reviews);
-
-        alert(
-            "Thank you! Your review is waiting for admin approval."
-        );
-
-        form.reset();
-
-        selectedRating = 0;
-
-        updateStars();
-
-    });
-
-}
-
-
-// =====================================
-// DISPLAY APPROVED REVIEWS
-// =====================================
-
-function displayReviews() {
-
-    const container = document
-        .getElementById("reviewContainer");
-
-    if (!container) return;
-
-    const reviews = getData("gc_reviews");
-
-    const approved = reviews.filter(
-        review => review.approved === true
+    localStorage.setItem(
+        "volrot_bookings",
+        JSON.stringify(bookings)
     );
 
-    if (approved.length === 0) {
+    document.getElementById("bookingMessage").innerHTML = `
+        <p style="color:green;text-align:center">
+            Booking request submitted successfully!
+        </p>
+    `;
 
-        container.innerHTML =
-            "<p>No approved reviews yet.</p>";
+    this.reset();
+
+});
+
+
+// ===================================
+// EMERGENCY LOCATION SHARING
+// ===================================
+
+function shareLocation() {
+
+    if (!navigator.geolocation) {
+
+        alert("Location not supported.");
 
         return;
+
     }
 
-    container.innerHTML = approved.map(review => `
+    navigator.geolocation.getCurrentPosition(
 
-        <div class="card">
+        function (position) {
+
+            const lat = position.coords.latitude;
+
+            const lng = position.coords.longitude;
+
+            const link =
+            `https://www.google.com/maps?q=${lat},${lng}`;
+
+            if (navigator.share) {
+
+                navigator.share({
+
+                    title: "My Emergency Location",
+
+                    text: "I need assistance. Here is my location:",
+
+                    url: link
+
+                });
+
+            }
+
+            else {
+
+                navigator.clipboard.writeText(link)
+
+                .then(() => {
+
+                    alert("Location link copied!");
+
+                })
+
+                .catch(() => {
+
+                    prompt("Copy your location link:", link);
+
+                });
+
+            }
+
+        },
+
+        function () {
+
+            alert("Please enable location permission.");
+
+        }
+
+    );
+
+}
+
+
+// ===================================
+// CUSTOMER REVIEWS
+// ===================================
+
+function loadReviews() {
+
+    const reviews = JSON.parse(
+        localStorage.getItem("volrot_reviews") || "[]"
+    );
+
+    const reviewList = document.getElementById("reviewList");
+
+    reviewList.innerHTML = "";
+
+    if (reviews.length === 0) {
+
+        reviewList.innerHTML =
+        "<p>No reviews yet. Be the first!</p>";
+
+        return;
+
+    }
+
+    reviews.forEach(review => {
+
+        const div = document.createElement("div");
+
+        div.className = "feature-card";
+
+        div.innerHTML = `
 
             <h3>${escapeHTML(review.name)}</h3>
 
             <p style="color:orange">
                 ${"★".repeat(review.rating)}
-                ${"☆".repeat(5 - review.rating)}
             </p>
-
-            <p>${escapeHTML(review.station)}</p>
 
             <p>${escapeHTML(review.text)}</p>
 
-        </div>
+        `;
 
-    `).join("");
-
-}
-
-
-// =====================================
-// REVIEW STATION DROPDOWN
-// =====================================
-
-function updateReviewStations() {
-
-    const select = document
-        .getElementById("reviewStation");
-
-    if (!select) return;
-
-    const stations = getStations();
-
-    select.innerHTML =
-        '<option value="">Select Charging Station</option>';
-
-    stations.forEach(station => {
-
-        const option = document.createElement("option");
-
-        option.value = station.name;
-
-        option.textContent = station.name;
-
-        select.appendChild(option);
+        reviewList.appendChild(div);
 
     });
 
 }
 
 
-// =====================================
-// AUTO REFRESH DATA
-// =====================================
+// ===================================
+// SUBMIT REVIEW
+// ===================================
 
-function refreshWebsite() {
+document.getElementById("reviewForm")
+.addEventListener("submit", function (event) {
 
-    displayStations();
+    event.preventDefault();
 
-    displayReviews();
+    const review = {
 
-    updateReviewStations();
+        name: document.getElementById("reviewName").value,
+
+        rating: Number(
+            document.getElementById("reviewRating").value
+        ),
+
+        text: document.getElementById("reviewText").value
+
+    };
+
+    let reviews = JSON.parse(
+        localStorage.getItem("volrot_reviews") || "[]"
+    );
+
+    reviews.unshift(review);
+
+    localStorage.setItem(
+        "volrot_reviews",
+        JSON.stringify(reviews)
+    );
+
+    this.reset();
+
+    loadReviews();
+
+    alert("Thank you for your review!");
+
+});
+
+
+// ===================================
+// HTML SECURITY HELPER
+// ===================================
+
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, char => ({
+
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+
+    }[char]));
 
 }
 
 
-// =====================================
-// INITIALIZE WEBSITE
-// =====================================
+// ===================================
+// LOCATION BUTTONS
+// ===================================
 
-document.addEventListener("DOMContentLoaded", function() {
+document.getElementById("heroLocate")
+.addEventListener("click", getMyLocation);
 
-    const searchInput = document
-        .getElementById("searchCity");
 
-    if (searchInput) {
+// ===================================
+// INITIAL WEBSITE LOAD
+// ===================================
 
-        searchInput.addEventListener(
-            "input",
-            searchStations
-        );
+document.addEventListener("DOMContentLoaded", function () {
 
-    }
+    document.getElementById("year").textContent =
+        new Date().getFullYear();
 
-    initializeRating();
+    loadReviews();
 
-    initializeReviewForm();
-
-    refreshWebsite();
-
-    // Refresh data from LocalStorage periodically.
-    setInterval(refreshWebsite, 5000);
+    findStations();
 
 });
-```
