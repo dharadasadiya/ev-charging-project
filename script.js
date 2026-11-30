@@ -1,5 +1,14 @@
 // =====================================
-// VOLROT - EV CHARGING WEBSITE
+// VOLROT - EV CHARGING NETWORK
+// =====================================
+
+// Apni business UPI ID yahan add karna
+// Example: yourname@okaxis
+const UPI_ID = "YOUR_UPI_ID";
+const BUSINESS_NAME = "VOLROT";
+
+// =====================================
+// CITY LOCATIONS
 // =====================================
 
 const cities = {
@@ -14,20 +23,33 @@ const cities = {
 };
 
 let map;
-let stationMarkers = [];
 let stationData = [];
+let stationMarkers = [];
 let userMarker = null;
+let selectedStation = null;
 
-const $ = (id) => document.getElementById(id);
+// =====================================
+// HELPER
+// =====================================
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
 
 // =====================================
 // MAP INITIALIZATION
 // =====================================
 
 function initializeMap() {
-  const mapElement = $("map");
-
-  if (!mapElement || typeof L === "undefined") return;
+  if (!$("map") || typeof L === "undefined") return;
 
   map = L.map("map").setView(cities.Ahmedabad, 12);
 
@@ -37,101 +59,111 @@ function initializeMap() {
 
   searchStations("Ahmedabad");
 
-  setTimeout(() => map.invalidateSize(), 300);
+  setTimeout(() => map.invalidateSize(), 500);
 }
 
 // =====================================
-// SEARCH CHARGING STATIONS
+// SEARCH REAL MAP DATA
 // =====================================
 
 async function searchStations(city) {
   if (!map) return;
 
-  const coordinates = cities[city] || cities.Ahmedabad;
+  const coordinates = cities[city];
 
-  map.setView(coordinates, 12);
+  if (!coordinates) return;
 
-  const mapCity = $("mapCity");
-  if (mapCity) mapCity.textContent = city;
+  $("mapCity").textContent = city;
 
-  const stationList = $("stationList");
-
-  if (stationList) {
-    stationList.innerHTML =
-      '<p class="loading">Finding charging stations...</p>';
-  }
+  $("stationList").innerHTML =
+    "<p>Loading real charging station locations...</p>";
 
   clearMarkers();
 
   const query = `
-    [out:json][timeout:25];
+    [out:json][timeout:40];
     (
-      node["amenity"="charging_station"](around:25000,${coordinates[0]},${coordinates[1]});
-      way["amenity"="charging_station"](around:25000,${coordinates[0]},${coordinates[1]});
-      relation["amenity"="charging_station"](around:25000,${coordinates[0]},${coordinates[1]});
+      node["amenity"="charging_station"]
+      (around:30000,${coordinates[0]},${coordinates[1]});
+
+      way["amenity"="charging_station"]
+      (around:30000,${coordinates[0]},${coordinates[1]});
+
+      relation["amenity"="charging_station"]
+      (around:30000,${coordinates[0]},${coordinates[1]});
     );
     out center tags;
   `;
 
-  try {
-    const response = await fetch(
-      "https://overpass-api.de/api/interpreter",
-      {
+  const servers = [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter"
+  ];
+
+  let data = null;
+
+  for (const server of servers) {
+    try {
+      const response = await fetch(server, {
         method: "POST",
         body: query
-      }
-    );
+      });
 
-    if (!response.ok) {
-      throw new Error("Station data unavailable");
-    }
+      if (!response.ok) continue;
 
-    const data = await response.json();
+      data = await response.json();
+      break;
 
-    stationData = data.elements.map((station, index) => {
-      const lat = station.lat ?? station.center?.lat;
-      const lon = station.lon ?? station.center?.lon;
-      const tags = station.tags || {};
-
-      return {
-        id: station.id || index,
-        name:
-          tags.name ||
-          tags.operator ||
-          "EV Charging Station",
-        operator: tags.operator || "Operator not listed",
-        address:
-          tags["addr:street"] ||
-          tags["addr:city"] ||
-          city,
-        lat,
-        lon,
-        socket: tags.socket || "Details not available",
-        website: tags.website || ""
-      };
-    }).filter(station =>
-      Number.isFinite(station.lat) &&
-      Number.isFinite(station.lon)
-    );
-
-    displayStations(stationData);
-
-  } catch (error) {
-    console.error(error);
-
-    if (stationList) {
-      stationList.innerHTML = `
-        <p class="loading">
-          Unable to load stations right now.
-          Please try again later.
-        </p>
-      `;
+    } catch (error) {
+      console.log("Trying another map server...");
     }
   }
+
+  if (!data) {
+    $("stationList").innerHTML =
+      "<p>Station data is temporarily unavailable. Please try again.</p>";
+    return;
+  }
+
+  stationData = data.elements.map(station => {
+    const tags = station.tags || {};
+
+    const lat = station.lat ?? station.center?.lat;
+    const lon = station.lon ?? station.center?.lon;
+
+    return {
+      id: station.id,
+      name: tags.name || tags.operator || "EV Charging Station",
+      operator: tags.operator || "Not listed",
+      street: tags["addr:street"] || "",
+      area: tags["addr:suburb"] || tags["addr:neighbourhood"] || "",
+      city: tags["addr:city"] || city,
+      postcode: tags["addr:postcode"] || "",
+      address: [
+        tags["addr:housenumber"],
+        tags["addr:street"],
+        tags["addr:suburb"] || tags["addr:neighbourhood"],
+        tags["addr:city"] || city,
+        tags["addr:postcode"]
+      ].filter(Boolean).join(", "),
+      socket: tags.socket || "Not listed",
+      openingHours: tags.opening_hours || "Not listed",
+      website: tags.website || "",
+      lat,
+      lon
+    };
+  }).filter(station =>
+    Number.isFinite(station.lat) &&
+    Number.isFinite(station.lon)
+  );
+
+  map.setView(coordinates, 12);
+
+  displayStations(stationData);
 }
 
 // =====================================
-// CLEAR OLD MAP MARKERS
+// CLEAR MAP MARKERS
 // =====================================
 
 function clearMarkers() {
@@ -140,33 +172,33 @@ function clearMarkers() {
 }
 
 // =====================================
-// DISPLAY STATIONS
+// DISPLAY STATION LIST
 // =====================================
 
 function displayStations(stations) {
-  const stationList = $("stationList");
+  const list = $("stationList");
+
+  if (!list) return;
 
   clearMarkers();
-
-  if (!stationList) return;
+  list.innerHTML = "";
 
   if (stations.length === 0) {
-    stationList.innerHTML = `
-      <p class="loading">
-        No charging stations found in this area.
-      </p>
-    `;
+    list.innerHTML =
+      "<p>No mapped charging stations found in this area.</p>";
     return;
   }
 
-  stationList.innerHTML = "";
-
   stations.forEach(station => {
-    const marker = L.marker([station.lat, station.lon]).addTo(map);
+
+    const marker = L.marker([
+      station.lat,
+      station.lon
+    ]).addTo(map);
 
     marker.bindPopup(`
       <b>${escapeHTML(station.name)}</b><br>
-      ${escapeHTML(station.operator)}
+      ${escapeHTML(station.address || station.city)}
     `);
 
     stationMarkers.push(marker);
@@ -175,27 +207,137 @@ function displayStations(stations) {
     card.className = "station-card";
 
     card.innerHTML = `
-      <h3>${escapeHTML(station.name)}</h3>
-      <p>📍 ${escapeHTML(station.address)}</p>
-      <p>⚡ ${escapeHTML(station.operator)}</p>
-      <button type="button" class="view-btn">VIEW ON MAP</button>
+      <h3>⚡ ${escapeHTML(station.name)}</h3>
+
+      <p>📍 ${escapeHTML(
+        station.address || station.city
+      )}</p>
+
+      <p>Operator: ${escapeHTML(station.operator)}</p>
+
+      <button type="button" class="view-btn">
+        View Location
+      </button>
+
+      <button type="button" class="book-station-btn">
+        Book Now
+      </button>
     `;
 
-    card.querySelector("button").addEventListener("click", () => {
-      map.setView([station.lat, station.lon], 16);
-      marker.openPopup();
+    card.querySelector(".view-btn").addEventListener("click", () => {
+      showStationDetails(station);
     });
 
-    stationList.appendChild(card);
+    card.querySelector(".book-station-btn").addEventListener("click", () => {
+      selectStationForBooking(station);
+    });
+
+    list.appendChild(card);
   });
 }
 
 // =====================================
-// CITY SEARCH BUTTON
+// SHOW STATION DETAILS
+// =====================================
+
+function showStationDetails(station) {
+  selectedStation = station;
+
+  map.setView([station.lat, station.lon], 17);
+
+  const marker = stationMarkers.find(item => {
+    const position = item.getLatLng();
+
+    return (
+      Math.abs(position.lat - station.lat) < 0.000001 &&
+      Math.abs(position.lng - station.lon) < 0.000001
+    );
+  });
+
+  if (marker) marker.openPopup();
+
+  const details = $("stationDetails");
+
+  if (details) {
+    details.innerHTML = `
+      <h2>${escapeHTML(station.name)}</h2>
+
+      <p><b>📍 Address:</b>
+      ${escapeHTML(station.address || "Full address not available")}</p>
+
+      <p><b>City:</b> ${escapeHTML(station.city)}</p>
+
+      <p><b>Operator:</b> ${escapeHTML(station.operator)}</p>
+
+      <p><b>Charging connectors:</b>
+      ${escapeHTML(station.socket)}</p>
+
+      <p><b>Opening hours:</b>
+      ${escapeHTML(station.openingHours)}</p>
+
+      <a
+        class="main-btn"
+        href="https://www.google.com/maps/dir/?api=1&destination=${station.lat},${station.lon}"
+        target="_blank"
+        rel="noopener"
+      >
+        Get Directions
+      </a>
+
+      <button type="button" class="main-btn" id="detailBookButton">
+        Book This Station
+      </button>
+    `;
+
+    $("detailBookButton").addEventListener("click", () => {
+      selectStationForBooking(station);
+    });
+  }
+
+  $("stationDetailsSection")?.scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+// =====================================
+// SELECT STATION FOR BOOKING
+// =====================================
+
+function selectStationForBooking(station) {
+  selectedStation = station;
+
+  const citySelect = $("bookingCity");
+  const stationSelect = $("bookingStation");
+
+  if (citySelect) {
+    citySelect.value = station.city;
+  }
+
+  if (stationSelect) {
+    stationSelect.innerHTML = "";
+
+    const option = document.createElement("option");
+    option.value = station.id;
+    option.textContent = station.name;
+    stationSelect.appendChild(option);
+  }
+
+  $("booking")?.scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+// =====================================
+// CITY SEARCH
 // =====================================
 
 function findStations() {
   const city = $("citySelect")?.value || "Ahmedabad";
+
+  if ($("bookingCity")) {
+    $("bookingCity").value = city;
+  }
+
   searchStations(city);
 }
 
@@ -204,25 +346,24 @@ function findStations() {
 // =====================================
 
 function filterStations() {
-  const searchText =
-    $("stationSearch")?.value.toLowerCase().trim() || "";
+  const value = $("stationSearch")?.value.toLowerCase() || "";
 
   const filtered = stationData.filter(station =>
-    station.name.toLowerCase().includes(searchText) ||
-    station.operator.toLowerCase().includes(searchText) ||
-    station.address.toLowerCase().includes(searchText)
+    station.name.toLowerCase().includes(value) ||
+    station.address.toLowerCase().includes(value) ||
+    station.operator.toLowerCase().includes(value)
   );
 
   displayStations(filtered);
 }
 
 // =====================================
-// GET CURRENT LOCATION
+// CURRENT LOCATION
 // =====================================
 
 function getMyLocation() {
   if (!navigator.geolocation) {
-    alert("Your browser does not support location.");
+    alert("Location is not supported.");
     return;
   }
 
@@ -239,43 +380,33 @@ function getMyLocation() {
 
       userMarker = L.marker([lat, lon])
         .addTo(map)
-        .bindPopup("Your current location")
+        .bindPopup("Your Current Location")
         .openPopup();
 
-      // Find nearby stations from loaded city data
       const nearby = stationData
         .map(station => ({
           ...station,
           distance: getDistance(
-            lat,
-            lon,
-            station.lat,
-            station.lon
+            lat, lon,
+            station.lat, station.lon
           )
         }))
         .sort((a, b) => a.distance - b.distance);
 
-      if (nearby.length > 0) {
-        displayStations(nearby);
-      } else {
-        alert("No loaded stations found. Search your city first.");
-      }
-    },
+      displayStations(nearby);
 
-    () => {
-      alert("Location permission denied. Please allow location access.");
     },
-
-    { enableHighAccuracy: true, timeout: 15000 }
+    () => alert("Please allow location permission.")
   );
 }
 
 // =====================================
-// DISTANCE CALCULATION
+// DISTANCE
 // =====================================
 
 function getDistance(lat1, lon1, lat2, lon2) {
   const R = 6371;
+
   const dLat = (lat2 - lat1) * Math.PI / 180;
   const dLon = (lon2 - lon1) * Math.PI / 180;
 
@@ -285,7 +416,10 @@ function getDistance(lat1, lon1, lat2, lon2) {
     Math.cos(lat2 * Math.PI / 180) *
     Math.sin(dLon / 2) ** 2;
 
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * 2 * Math.atan2(
+    Math.sqrt(a),
+    Math.sqrt(1 - a)
+  );
 }
 
 // =====================================
@@ -294,6 +428,7 @@ function getDistance(lat1, lon1, lat2, lon2) {
 
 function setupBooking() {
   const form = $("bookingForm");
+
   if (!form) return;
 
   const dateInput = $("bookingDate");
@@ -305,26 +440,51 @@ function setupBooking() {
   form.addEventListener("submit", event => {
     event.preventDefault();
 
+    const stationId = $("bookingStation")?.value;
+
+    const station = stationData.find(item =>
+      String(item.id) === String(stationId)
+    );
+
+    if (!station) {
+      $("bookingMessage").textContent =
+        "Please select a charging station from the station list.";
+      return;
+    }
+
+    const amount = Number($("bookingAmount").value);
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      alert("Please enter a valid amount.");
+      return;
+    }
+
     const booking = {
       id: Date.now(),
-      name: $("customerName")?.value.trim(),
-      email: $("customerEmail")?.value.trim().toLowerCase(),
-      phone: $("customerPhone")?.value.trim(),
-      city: $("bookingCity")?.value,
-      date: $("bookingDate")?.value,
-      time: $("bookingTime")?.value,
-      createdAt: new Date().toISOString()
+      name: $("customerName").value.trim(),
+      email: $("customerEmail").value.trim().toLowerCase(),
+      phone: $("customerPhone").value.trim(),
+      city: $("bookingCity").value,
+      stationId: station.id,
+      stationName: station.name,
+      stationAddress: station.address,
+      latitude: station.lat,
+      longitude: station.lon,
+      date: $("bookingDate").value,
+      time: $("bookingTime").value,
+      amount: amount,
+      paymentStatus: "Pending",
+      bookingStatus: "Request Received"
     };
 
     if (
       !booking.name ||
       !booking.email ||
       !booking.phone ||
-      !booking.city ||
       !booking.date ||
       !booking.time
     ) {
-      showBookingMessage("Please fill all fields.", false);
+      alert("Please fill all booking details.");
       return;
     }
 
@@ -339,52 +499,89 @@ function setupBooking() {
       JSON.stringify(bookings)
     );
 
-    showBookingMessage(
-      "Booking request saved successfully!",
-      true
-    );
+    $("bookingMessage").textContent =
+      "Booking request saved! Please complete payment setup.";
 
-    form.reset();
-    if (dateInput) {
-      dateInput.min = new Date().toISOString().split("T")[0];
-    }
+    $("paymentStatus").textContent =
+      "Booking created. Payment is pending.";
+
+    $("paymentAmount").textContent =
+      "Booking Amount: ₹" + amount;
+
+    generatePaymentQR(booking);
+
+    $("payment").scrollIntoView({
+      behavior: "smooth"
+    });
   });
 }
 
-function showBookingMessage(message, success) {
-  const box = $("bookingMessage");
+// =====================================
+// UPI QR PAYMENT
+// =====================================
 
-  if (box) {
-    box.textContent = message;
-    box.style.color = success ? "#39ff88" : "#ff6464";
-  } else {
-    alert(message);
+function generatePaymentQR(booking) {
+  const container = $("qrContainer");
+
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  if (
+    !UPI_ID ||
+    UPI_ID === "YOUR_UPI_ID" ||
+    !UPI_ID.includes("@")
+  ) {
+    $("paymentStatus").textContent =
+      "UPI ID is not configured yet. Add your business UPI ID in script.js to create your payment QR.";
+
+    return;
   }
+
+  const upiLink =
+    "upi://pay?pa=" + encodeURIComponent(UPI_ID) +
+    "&pn=" + encodeURIComponent(BUSINESS_NAME) +
+    "&am=" + encodeURIComponent(booking.amount.toFixed(2)) +
+    "&cu=INR" +
+    "&tn=" + encodeURIComponent(
+      "VOLROT Booking " + booking.id
+    );
+
+  if (typeof QRCode === "undefined") {
+    $("paymentStatus").textContent =
+      "QR service is unavailable. Please try again.";
+    return;
+  }
+
+  new QRCode(container, {
+    text: upiLink,
+    width: 220,
+    height: 220
+  });
+
+  $("paymentStatus").textContent =
+    "Scan this QR using your UPI app. Payment verification is not automatic.";
 }
 
 // =====================================
-// REVIEW SYSTEM
+// REVIEWS
 // =====================================
 
 function setupReviews() {
   const form = $("reviewForm");
+
   if (!form) return;
 
   form.addEventListener("submit", event => {
     event.preventDefault();
 
     const review = {
-      name: $("reviewName")?.value.trim(),
-      rating: $("reviewRating")?.value,
-      text: $("reviewText")?.value.trim(),
-      email: localStorage.getItem("volrot_user") || "",
-      date: new Date().toLocaleDateString()
+      name: $("reviewName").value.trim(),
+      rating: $("reviewRating").value,
+      text: $("reviewText").value.trim(),
+      date: new Date().toLocaleDateString(),
+      email: localStorage.getItem("volrot_user") || ""
     };
-
-    if (!review.name || !review.rating || !review.text) {
-      alert("Please fill all review fields.");
-      return;
-    }
 
     const reviews = JSON.parse(
       localStorage.getItem("volrot_reviews") || "[]"
@@ -398,7 +595,9 @@ function setupReviews() {
     );
 
     form.reset();
+
     renderReviews();
+
     alert("Thank you for your review!");
   });
 
@@ -406,36 +605,38 @@ function setupReviews() {
 }
 
 // =====================================
-// SHOW REVIEWS
+// DISPLAY REVIEWS
 // =====================================
 
 function renderReviews() {
-  const reviewList = $("reviewList");
-  if (!reviewList) return;
+  const list = $("reviewList");
+
+  if (!list) return;
 
   const reviews = JSON.parse(
     localStorage.getItem("volrot_reviews") || "[]"
   );
 
-  reviewList.innerHTML = "";
+  list.innerHTML = "";
 
   if (reviews.length === 0) {
-    reviewList.innerHTML = "<p>No reviews yet. Be the first!</p>";
+    list.innerHTML = "<p>No reviews yet.</p>";
     return;
   }
 
   reviews.forEach(review => {
     const card = document.createElement("div");
+
     card.className = "review-card";
 
     card.innerHTML = `
       <h3>${escapeHTML(review.name)}</h3>
       <p class="rating">${"★".repeat(Number(review.rating) || 0)}</p>
       <p>${escapeHTML(review.text)}</p>
-      <small>${escapeHTML(review.date || "")}</small>
+      <small>${escapeHTML(review.date)}</small>
     `;
 
-    reviewList.appendChild(card);
+    list.appendChild(card);
   });
 }
 
@@ -445,49 +646,27 @@ function renderReviews() {
 
 function shareLocation() {
   if (!navigator.geolocation) {
-    alert("Location is not supported by your browser.");
+    alert("Location is not supported.");
     return;
   }
 
-  navigator.geolocation.getCurrentPosition(
-    position => {
-      const lat = position.coords.latitude;
-      const lon = position.coords.longitude;
+  navigator.geolocation.getCurrentPosition(position => {
+    const link =
+      "https://www.google.com/maps?q=" +
+      position.coords.latitude + "," +
+      position.coords.longitude;
 
-      const link =
-        `https://www.google.com/maps?q=${lat},${lon}`;
-
-      if (navigator.share) {
-        navigator.share({
-          title: "My Location",
-          text: "Here is my current location.",
-          url: link
-        }).catch(() => {});
-      } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(link)
-          .then(() => alert("Location link copied!"))
-          .catch(() => alert(link));
-      } else {
-        alert(link);
-      }
-    },
-
-    () => alert("Please allow location permission.")
-  );
-}
-
-// =====================================
-// SAFE HTML TEXT
-// =====================================
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
+    if (navigator.share) {
+      navigator.share({
+        title: "My Location",
+        url: link
+      }).catch(() => {});
+    } else {
+      navigator.clipboard.writeText(link)
+        .then(() => alert("Location link copied!"))
+        .catch(() => alert(link));
+    }
+  });
 }
 
 // =====================================
@@ -495,18 +674,31 @@ function escapeHTML(value) {
 // =====================================
 
 document.addEventListener("DOMContentLoaded", () => {
+
   initializeMap();
+
   setupBooking();
+
   setupReviews();
 
-  const searchInput = $("stationSearch");
+  $("stationSearch")?.addEventListener(
+    "input",
+    filterStations
+  );
 
-  if (searchInput) {
-    searchInput.addEventListener("input", filterStations);
-  }
+  $("bookingCity")?.addEventListener("change", event => {
+    const city = event.target.value;
+
+    if ($("citySelect")) {
+      $("citySelect").value = city;
+    }
+
+    searchStations(city);
+  });
+
 });
 
-// Make inline HTML buttons work
+// HTML BUTTON FUNCTIONS
 window.findStations = findStations;
 window.getMyLocation = getMyLocation;
 window.shareLocation = shareLocation;
