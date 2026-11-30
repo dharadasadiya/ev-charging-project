@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,211 +8,186 @@
 
     <link rel="stylesheet" href="style.css">
 
-    <!-- Leaflet Map -->
     <link rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
 </head>
 
 <body>
 
-<!-- NAVBAR -->
-
 <header>
-    <div class="logo">
-        ⚡ VOLROT
-    </div>
+    <a href="#home" class="logo">VOL<span>ROT</span></a>
 
     <nav>
         <a href="#home">Home</a>
         <a href="#stations">Stations</a>
         <a href="#booking">Booking</a>
         <a href="#reviews">Reviews</a>
-        <a href="#contact">Contact</a>
+        <a href="login.html">Login</a>
     </nav>
 
-    <div class="nav-buttons">
-        <a href="login.html" class="login-btn">Login</a>
-        <a href="admin-login.html" class="admin-btn">Admin</a>
-    </div>
+    <a href="#stations" class="nav-btn">Find Charger ↗</a>
 </header>
 
-
-<!-- HERO SECTION -->
-
-<section id="home" class="hero">
+<section class="hero" id="home">
 
     <div class="hero-content">
+        <span class="tag">⚡ THE FUTURE IS ELECTRIC</span>
 
-        <span class="tag">SMART ELECTRIC MOBILITY</span>
-
-        <h1>
-            Charge Your Journey.
-            <span>Drive The Future.</span>
+        <h1>Every journey.<br>
+            <span>Fully charged.</span>
         </h1>
 
         <p>
-            Find nearby EV charging stations,
-            check availability and book your
-            charging slot with VOLROT.
+            Discover EV charging stations near you.
+            Plan your journey and drive towards a greener future.
         </p>
 
-        <a href="#stations" class="main-btn">
-            Find Charging Station →
-        </a>
+        <div class="hero-buttons">
+            <a href="#stations" class="main-btn">Explore Stations ↗</a>
+            <button onclick="getMyLocation()" class="outline-btn">
+                ◎ My Location
+            </button>
+        </div>
 
-        <a href="#booking" class="second-btn">
-            Book Now
-        </a>
+        <div class="stats">
+            <div><h2>08</h2><p>CITIES</p></div>
+            <div><h2>24/7</h2><p>TRAVEL READY</p></div>
+            <div><h2>EV</h2><p>GREEN FUTURE</p></div>
+        </div>
+    </div>
 
+    <div class="hero-image">
+        <div class="car-circle">⚡</div>
+        <div class="charge-label">
+            <strong>100%</strong>
+            <small>READY TO GO</small>
+        </div>
     </div>
 
 </section>
 
+<section class="search-section">
 
-<!-- CITIES SECTION -->
+    <div>
+        <small>START YOUR JOURNEY</small>
+        <h2>Where do you want to charge?</h2>
+    </div>
 
-<section class="cities" id="stations">
+    <div class="search-box">
+        <select id="citySelect">
+            <option>Ahmedabad</option>
+            <option>Rajkot</option>
+            <option>Surendranagar</option>
+            <option>Bhuj</option>
+            <option>Vadodara</option>
+            <option>Hyderabad</option>
+            <option>Surat</option>
+            <option>Jamnagar</option>
+        </select>
 
-    <h2>Explore Charging Stations</h2>
-
-    <p>Select your city to find EV charging stations.</p>
-
-    <select id="citySelect">
-
-        <option value="Ahmedabad">Ahmedabad</option>
-        <option value="Rajkot">Rajkot</option>
-        <option value="Surendranagar">Surendranagar</option>
-        <option value="Bhuj">Bhuj</option>
-        <option value="Vadodara">Vadodara</option>
-        <option value="Hyderabad">Hyderabad</option>
-        <option value="Surat">Surat</option>
-        <option value="Jamnagar">Jamnagar</option>
-
-    </select>
-
-    <button onclick="findStations()">
-        Search Stations
-    </button>
-
-    <button onclick="getMyLocation()">
-        📍 Near Me
-    </button>
+        <button onclick="findStations()">Search Stations ↗</button>
+    </div>
 
 </section>
 
+<section class="stations" id="stations">
 
-<!-- LIVE MAP -->
+    <div class="section-title">
+        <small>CHARGING NETWORK</small>
+        <h2>Find your <span>next charge.</span></h2>
+        <p>Explore mapped EV charging points around your city.</p>
+    </div>
 
-<section class="map-section">
+    <div class="station-layout">
 
-    <h2>Live EV Charging Map</h2>
+        <div class="map-box">
+            <div class="map-heading">
+                <span>● LIVE MAP VIEW</span>
+                <span id="mapCity">AHMEDABAD</span>
+            </div>
 
-    <p>
-        Explore charging locations and find
-        stations near your current location.
+            <div id="map"></div>
+        </div>
+
+        <div class="station-box">
+
+            <h3>Charging Points</h3>
+
+            <input
+                type="search"
+                id="stationSearch"
+                placeholder="Search station..."
+            >
+
+            <div id="stationList">
+                <p>Select a city to find charging stations.</p>
+            </div>
+
+            <button onclick="getMyLocation()" class="location-btn">
+                ◎ Find Stations Near Me
+            </button>
+
+        </div>
+
+    </div>
+
+    <p class="note">
+        Station data is sourced from OpenStreetMap.
+        Live charger availability is not verified.
     </p>
 
-    <div id="map"></div>
-
 </section>
-
-
-<!-- STATION LIST -->
-
-<section class="station-section">
-
-    <h2>Charging Stations</h2>
-
-    <input
-        type="text"
-        id="stationSearch"
-        placeholder="Search charging station..."
-    >
-
-    <div id="stationList">
-
-        <p>Select a city to load mapped stations.</p>
-
-    </div>
-
-</section>
-
-
-<!-- FEATURES -->
 
 <section class="features">
 
-    <h2>Why Choose VOLROT?</h2>
+    <div>
+        <h2>01</h2>
+        <h3>Discover</h3>
+        <p>Explore EV charging locations.</p>
+    </div>
 
-    <div class="feature-container">
+    <div>
+        <h2>02</h2>
+        <h3>Navigate</h3>
+        <p>Find directions to stations.</p>
+    </div>
 
-        <div class="feature-card">
-            <h3>📍 Live Map</h3>
-            <p>Explore EV charging locations.</p>
-        </div>
+    <div>
+        <h2>03</h2>
+        <h3>Plan</h3>
+        <p>Send your charging request.</p>
+    </div>
 
-        <div class="feature-card">
-            <h3>⚡ Availability</h3>
-            <p>Check reported charger status.</p>
-        </div>
-
-        <div class="feature-card">
-            <h3>📅 Easy Booking</h3>
-            <p>Send charging slot booking requests.</p>
-        </div>
-
-        <div class="feature-card">
-            <h3>🚗 Near Me</h3>
-            <p>Discover nearby charging stations.</p>
-        </div>
-
-        <div class="feature-card">
-            <h3>💳 Payment</h3>
-            <p>View charging payment information.</p>
-        </div>
-
-        <div class="feature-card">
-            <h3>🆘 Emergency</h3>
-            <p>Get quick emergency assistance.</p>
-        </div>
-
+    <div>
+        <h2>04</h2>
+        <h3>Go Electric</h3>
+        <p>Drive towards a greener future.</p>
     </div>
 
 </section>
 
+<section class="booking" id="booking">
 
-<!-- BOOKING -->
-
-<section id="booking" class="booking">
-
-    <h2>Book Your Charging Slot</h2>
+    <div class="booking-info">
+        <small>PLAN AHEAD</small>
+        <h2>Your next stop,<br><span>sorted.</span></h2>
+        <p>Submit your preferred charging date and time.</p>
+    </div>
 
     <form id="bookingForm">
 
-        <input
-            type="text"
-            id="customerName"
-            placeholder="Your Name"
-            required
-        >
+        <h3>BOOKING REQUEST</h3>
 
-        <input
-            type="email"
-            id="customerEmail"
-            placeholder="Your Email"
-            required
-        >
+        <input type="text" id="customerName"
+        placeholder="Full Name" required>
 
-        <input
-            type="tel"
-            id="customerPhone"
-            placeholder="Mobile Number"
-            required
-        >
+        <input type="email" id="customerEmail"
+        placeholder="Email Address" required>
+
+        <input type="tel" id="customerPhone"
+        placeholder="Phone Number" required>
 
         <select id="bookingCity" required>
-
             <option value="">Select City</option>
             <option>Ahmedabad</option>
             <option>Rajkot</option>
@@ -223,141 +197,87 @@
             <option>Hyderabad</option>
             <option>Surat</option>
             <option>Jamnagar</option>
-
         </select>
 
-        <input
-            type="date"
-            id="bookingDate"
-            required
-        >
+        <input type="date" id="bookingDate" required>
 
-        <input
-            type="time"
-            id="bookingTime"
-            required
-        >
+        <input type="time" id="bookingTime" required>
 
-        <button type="submit">
-            Submit Booking
-        </button>
+        <button type="submit">Send Booking Request ↗</button>
+
+        <p id="bookingMessage"></p>
+
+        <small>Demo request only. Reservation is not confirmed.</small>
 
     </form>
 
-    <div id="bookingMessage"></div>
-
 </section>
 
+<section class="reviews" id="reviews">
 
-<!-- EMERGENCY -->
-
-<section class="emergency">
-
-    <h2>🆘 Emergency Assistance</h2>
-
-    <p>
-        Need urgent help during your EV journey?
-        Contact emergency services.
-    </p>
-
-    <a href="tel:112" class="emergency-btn">
-        CALL EMERGENCY 112
-    </a>
-
-    <button onclick="shareLocation()">
-        Share My Location
-    </button>
-
-</section>
-
-
-<!-- REVIEWS -->
-
-<section id="reviews" class="reviews">
-
-    <h2>Customer Reviews</h2>
-
-    <div id="reviewList">
-
-        <p>Be the first to share your experience!</p>
-
+    <div class="section-title">
+        <small>OUR COMMUNITY</small>
+        <h2>Share your <span>experience.</span></h2>
     </div>
-
-    <h3>Write Your Review</h3>
 
     <form id="reviewForm">
 
-        <input
-            type="text"
-            id="reviewName"
-            placeholder="Your Name"
-            required
-        >
+        <input type="text" id="reviewName"
+        placeholder="Your Name" required>
 
         <select id="reviewRating">
-
-            <option value="5">★★★★★ - Excellent</option>
-            <option value="4">★★★★ - Very Good</option>
-            <option value="3">★★★ - Good</option>
-            <option value="2">★★ - Average</option>
-            <option value="1">★ - Poor</option>
-
+            <option value="5">★★★★★ Excellent</option>
+            <option value="4">★★★★ Good</option>
+            <option value="3">★★★ Average</option>
+            <option value="2">★★ Poor</option>
+            <option value="1">★ Very Poor</option>
         </select>
 
-        <textarea
-            id="reviewText"
-            placeholder="Write your experience..."
-            required
-        ></textarea>
+        <textarea id="reviewText"
+        placeholder="Write your review..." required></textarea>
 
-        <button type="submit">
-            Submit Review
-        </button>
+        <button type="submit">Post Review ↗</button>
 
     </form>
 
-</section>
-
-
-<!-- CONTACT -->
-
-<section id="contact" class="contact">
-
-    <h2>Contact VOLROT</h2>
-
-    <p>Have questions? Get in touch with us.</p>
-
-    <h3>Dhara Dasadiya</h3>
-
-    <p>
-        Email:
-        <a href="mailto:dharadasadiya64@gmail.com">
-            dharadasadiya64@gmail.com
-        </a>
-    </p>
+    <div id="reviewList"></div>
 
 </section>
 
+<section class="emergency">
 
-<!-- FOOTER -->
+    <div>
+        <small>NEED HELP ON THE ROAD?</small>
+        <h2>Stay safe. Keep moving.</h2>
+        <p>Share your current location or call emergency services.</p>
+    </div>
+
+    <div>
+        <button onclick="shareLocation()">Share My Location</button>
+        <a href="tel:112">Call 112</a>
+    </div>
+
+</section>
 
 <footer>
 
-    <h2>⚡ VOLROT</h2>
+    <h2>VOL<span>ROT</span></h2>
 
-    <p>Charge Smart. Drive Green.</p>
+    <p>CHARGE SMART. DRIVE GREEN.</p>
+
+    <div class="footer-links">
+        <a href="#home">Home</a>
+        <a href="#stations">Stations</a>
+        <a href="#booking">Booking</a>
+        <a href="login.html">Login</a>
+        <a href="admin-login.html">Admin</a>
+    </div>
 
     <p>© 2026 VOLROT. All Rights Reserved.</p>
 
-    <a href="admin-login.html">Admin Login</a>
-
 </footer>
 
-
-<!-- SCRIPTS -->
-
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
 <script src="script.js"></script>
 
 </body>
