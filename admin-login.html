@@ -1,106 +1,37 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>VOLROT | Admin Login</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #062c22, #087c50);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .admin-box {
-            width: 380px;
-            max-width: 90%;
-            padding: 35px;
-            background: white;
-            border-radius: 18px;
-            text-align: center;
-            box-shadow: 0 10px 35px rgba(0,0,0,0.3);
-        }
-
-        .logo {
-            font-size: 32px;
-            font-weight: bold;
-            color: #087c50;
-        }
-
-        .subtitle {
-            color: #777;
-            margin-bottom: 25px;
-        }
-
-        h2 {
-            color: #063b2b;
-        }
-
-        input {
-            width: 100%;
-            padding: 14px;
-            margin: 10px 0;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            font-size: 15px;
-        }
-
-        button {
-            width: 100%;
-            padding: 14px;
-            margin-top: 15px;
-            background: #087c50;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #064b35;
-        }
-
-        #message {
-            font-size: 14px;
-            margin-top: 15px;
-        }
-
-        .back {
-            display: block;
-            margin-top: 20px;
-            color: #087c50;
-            text-decoration: none;
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <div class="admin-box">
+<header>
+    <nav>
+        <a href="index.html" class="logo">VOLROT</a>
+        <a href="index.html" class="btn btn-outline">Back to Home</a>
+    </nav>
+</header>
 
-        <div class="logo">⚡ VOLROT</div>
+<section class="booking-section">
 
-        <p class="subtitle">Admin Control Panel</p>
+    <div class="booking-wrapper">
 
-        <h2>Admin Login</h2>
+        <div class="section-title">
+            <h2>Admin <span>Login</span></h2>
+            <p>VOLROT Administration Panel</p>
+        </div>
 
         <form id="adminLoginForm">
 
             <input
-                type="email"
-                id="adminEmail"
-                placeholder="Admin Email"
+                type="text"
+                id="adminUsername"
+                placeholder="Admin Username"
                 required
             >
 
@@ -111,72 +42,43 @@
                 required
             >
 
-            <button type="submit">
-                Login as Admin
-            </button>
+            <button type="submit">Login as Admin</button>
 
         </form>
 
-        <p id="message"></p>
-
-        <a href="index.html" class="back">
-            ← Back to Website
-        </a>
+        <p id="adminMessage"></p>
 
     </div>
 
-    <script>
+</section>
 
-        document.getElementById("adminLoginForm")
-        .addEventListener("submit", function(event) {
+<script>
+document.getElementById("adminLoginForm").addEventListener("submit", function(event) {
 
-            event.preventDefault();
+    event.preventDefault();
 
-            const email =
-                document.getElementById("adminEmail").value;
+    const username = document.getElementById("adminUsername").value.trim();
+    const password = document.getElementById("adminPassword").value;
 
-            const password =
-                document.getElementById("adminPassword").value;
+    // DEMO ONLY - NOT SECURE FOR A LIVE WEBSITE
+    if (username === "admin" && password === "volrot123") {
 
-            const message =
-                document.getElementById("message");
+        sessionStorage.setItem("volrotAdminLoggedIn", "true");
 
-            /*
-              Demo only.
-              Real admin authentication requires
-              a secure backend.
-            */
+        window.location.href = "admin.html";
 
-            if (email && password.length >= 6) {
+    } else {
 
-                message.style.color = "green";
+        document.getElementById("adminMessage").textContent =
+            "Incorrect username or password!";
 
-                message.innerText =
-                    "Demo login successful!";
+        document.getElementById("adminMessage").style.color = "#ff6464";
 
-                localStorage.setItem(
-                    "volrot_admin",
-                    email
-                );
+    }
 
-                setTimeout(function() {
-
-                    window.location.href = "admin.html";
-
-                }, 1000);
-
-            } else {
-
-                message.style.color = "red";
-
-                message.innerText =
-                    "Please enter valid login details.";
-
-            }
-
-        });
-
-    </script>
+});
+</script>
 
 </body>
 </html>
+```
