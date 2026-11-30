@@ -1,456 +1,131 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>VOLROT | Admin Dashboard</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f1f6f3;
-        }
-
-        header {
-            background: #063b2b;
-            color: white;
-            padding: 18px 25px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        header h2 {
-            margin: 0;
-        }
-
-        header button {
-            background: #e74c3c;
-            color: white;
-            padding: 10px 18px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        .container {
-            padding: 25px;
-        }
-
-        .welcome {
-            color: #063b2b;
-        }
-
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 18px;
-            margin-top: 25px;
-        }
-
-        .card {
-            background: white;
-            padding: 22px;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-        }
-
-        .card h3 {
-            color: #087c50;
-            margin-top: 0;
-        }
-
-        .number {
-            font-size: 30px;
-            font-weight: bold;
-            color: #063b2b;
-        }
-
-        .section {
-            background: white;
-            padding: 22px;
-            margin-top: 25px;
-            border-radius: 12px;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-            overflow-x: auto;
-        }
-
-        h2 {
-            color: #063b2b;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 500px;
-        }
-
-        th, td {
-            padding: 13px;
-            border-bottom: 1px solid #ddd;
-            text-align: left;
-        }
-
-        th {
-            background: #e7f4ec;
-            color: #063b2b;
-        }
-
-        .delete-btn {
-            background: #e74c3c;
-            color: white;
-            border: none;
-            padding: 7px 12px;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-
-        .status {
-            color: #087c50;
-            font-weight: bold;
-        }
-
-        .empty {
-            color: #777;
-        }
-
-        @media(max-width: 600px) {
-            .container {
-                padding: 12px;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
 <header>
+    <nav>
+        <a href="index.html" class="logo">VOLROT</a>
 
-    <h2>⚡ VOLROT ADMIN</h2>
-
-    <button onclick="logout()">Logout</button>
-
+        <div>
+            <a href="index.html" class="btn btn-outline">Home</a>
+            <button id="adminLogout" class="btn btn-primary">Logout</button>
+        </div>
+    </nav>
 </header>
 
+<section>
+    <div class="container">
 
-<div class="container">
-
-    <h2 class="welcome">Welcome to Admin Dashboard 👋</h2>
-
-    <p>Manage your VOLROT EV Charging Network.</p>
-
-
-    <!-- DASHBOARD STATS -->
-
-    <div class="stats">
-
-        <div class="card">
-            <h3>Total Bookings</h3>
-            <div class="number" id="totalBookings">0</div>
+        <div class="section-title">
+            <h2>Admin <span>Dashboard</span></h2>
+            <p>Manage VOLROT charging station booking requests.</p>
         </div>
 
-        <div class="card">
-            <h3>Total Reviews</h3>
-            <div class="number" id="totalReviews">0</div>
+        <div class="booking-wrapper">
+
+            <h2>Overview</h2>
+
+            <div id="adminStats" style="margin-top:20px;">
+                <p>Total Bookings: <strong id="totalBookings">0</strong></p>
+                <p>Total Booking Amount: <strong id="totalAmount">₹0</strong></p>
+            </div>
+
         </div>
 
-        <div class="card">
-            <h3>Available Cities</h3>
-            <div class="number">8</div>
-        </div>
+        <div style="margin-top:35px;">
 
-        <div class="card">
-            <h3>Mapped Stations</h3>
-            <div class="number">Live Map</div>
+            <div class="section-title">
+                <h2>All <span>Bookings</span></h2>
+                <p>Customer booking requests</p>
+            </div>
+
+            <div class="search-box">
+                <input
+                    type="text"
+                    id="adminSearch"
+                    placeholder="Search by customer, city or station..."
+                >
+            </div>
+
+            <div id="adminBookings"></div>
+
+            <p id="emptyBookings" style="text-align:center;color:#8fa2b8;">
+                No bookings available.
+            </p>
+
         </div>
 
     </div>
-
-
-    <!-- BOOKINGS -->
-
-    <div class="section">
-
-        <h2>📋 Customer Bookings</h2>
-
-        <table>
-
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Phone</th>
-                    <th>City</th>
-                    <th>Date</th>
-                    <th>Time</th>
-                    <th>Station</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-
-            <tbody id="bookingTable"></tbody>
-
-        </table>
-
-    </div>
-
-
-    <!-- REVIEWS -->
-
-    <div class="section">
-
-        <h2>⭐ Customer Reviews</h2>
-
-        <table>
-
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Rating</th>
-                    <th>Review</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-
-            <tbody id="reviewTable"></tbody>
-
-        </table>
-
-    </div>
-
-</div>
-
+</section>
 
 <script>
+document.addEventListener("DOMContentLoaded", function() {
 
-    // DEMO LOGIN CHECK
-
-    if (!localStorage.getItem("volrot_admin")) {
-
+    // Check demo admin login
+    if (sessionStorage.getItem("volrotAdminLoggedIn") !== "true") {
         window.location.href = "admin-login.html";
-
+        return;
     }
 
+    const container = document.getElementById("adminBookings");
+    const emptyMessage = document.getElementById("emptyBookings");
+    const searchInput = document.getElementById("adminSearch");
 
-    // LOAD BOOKINGS
+    let bookings = JSON.parse(
+        localStorage.getItem("volrotBookings") || "[]"
+    );
 
-    function loadBookings() {
+    function displayBookings(search = "") {
 
-        const bookings = JSON.parse(
-            localStorage.getItem("volrot_bookings") || "[]"
-        );
+        container.innerHTML = "";
 
-        const table = document.getElementById("bookingTable");
+        const filtered = bookings.filter(booking => {
 
-        table.innerHTML = "";
-
-        document.getElementById("totalBookings").innerText =
-            bookings.length;
-
-        if (bookings.length === 0) {
-
-            table.innerHTML = `
-                <tr>
-                    <td colspan="8" class="empty">
-                        No bookings found.
-                    </td>
-                </tr>
-            `;
-
-            return;
-
-        }
-
-        bookings.forEach((booking, index) => {
-
-            const row = document.createElement("tr");
-
-            const values = [
+            const text = [
                 booking.name,
                 booking.email,
-                booking.phone,
                 booking.city,
-                booking.date,
-                booking.time,
-                booking.station
+                booking.station,
+                booking.phone
+            ].join(" ").toLowerCase();
+
+            return text.includes(search.toLowerCase());
+
+        });
+
+        emptyMessage.style.display =
+            filtered.length ? "none" : "block";
+
+        filtered.slice().reverse().forEach(booking => {
+
+            const card = document.createElement("div");
+            card.className = "booking-card";
+
+            const title = document.createElement("h3");
+            title.textContent = booking.station || "EV Booking";
+            card.appendChild(title);
+
+            const details = [
+                ["Customer", booking.name],
+                ["Email", booking.email],
+                ["Mobile", booking.phone],
+                ["City", booking.city],
+                ["Date", booking.date],
+                ["Time", booking.time],
+                ["Vehicle", booking.vehicle],
+                ["Amount", "₹" + booking.amount],
+                ["Status", booking.status],
+                ["Booking ID", booking.id]
             ];
 
-            values.forEach(value => {
+            details.forEach(([label, value]) => {
 
-                const cell = document.createElement("td");
-
-                cell.textContent = value || "-";
-
-                row.appendChild(cell);
-
-            });
-
-            const actionCell = document.createElement("td");
-
-            const deleteButton = document.createElement("button");
-
-            deleteButton.innerText = "Delete";
-
-            deleteButton.className = "delete-btn";
-
-            deleteButton.onclick = function() {
-
-                deleteBooking(index);
-
-            };
-
-            actionCell.appendChild(deleteButton);
-
-            row.appendChild(actionCell);
-
-            table.appendChild(row);
-
-        });
-
-    }
-
-
-    // DELETE BOOKING
-
-    function deleteBooking(index) {
-
-        if (!confirm("Delete this booking?")) return;
-
-        const bookings = JSON.parse(
-            localStorage.getItem("volrot_bookings") || "[]"
-        );
-
-        bookings.splice(index, 1);
-
-        localStorage.setItem(
-            "volrot_bookings",
-            JSON.stringify(bookings)
-        );
-
-        loadBookings();
-
-    }
-
-
-    // LOAD REVIEWS
-
-    function loadAdminReviews() {
-
-        const reviews = JSON.parse(
-            localStorage.getItem("volrot_reviews") || "[]"
-        );
-
-        const table = document.getElementById("reviewTable");
-
-        table.innerHTML = "";
-
-        document.getElementById("totalReviews").innerText =
-            reviews.length;
-
-        if (reviews.length === 0) {
-
-            table.innerHTML = `
-                <tr>
-                    <td colspan="4" class="empty">
-                        No reviews found.
-                    </td>
-                </tr>
-            `;
-
-            return;
-
-        }
-
-        reviews.forEach((review, index) => {
-
-            const row = document.createElement("tr");
-
-            [
-                review.name,
-                "⭐".repeat(Number(review.rating)),
-                review.text
-            ].forEach(value => {
-
-                const cell = document.createElement("td");
-
-                cell.textContent = value || "-";
-
-                row.appendChild(cell);
-
-            });
-
-            const actionCell = document.createElement("td");
-
-            const deleteButton = document.createElement("button");
-
-            deleteButton.innerText = "Delete";
-
-            deleteButton.className = "delete-btn";
-
-            deleteButton.onclick = function() {
-
-                deleteReview(index);
-
-            };
-
-            actionCell.appendChild(deleteButton);
-
-            row.appendChild(actionCell);
-
-            table.appendChild(row);
-
-        });
-
-    }
-
-
-    // DELETE REVIEW
-
-    function deleteReview(index) {
-
-        if (!confirm("Delete this review?")) return;
-
-        const reviews = JSON.parse(
-            localStorage.getItem("volrot_reviews") || "[]"
-        );
-
-        reviews.splice(index, 1);
-
-        localStorage.setItem(
-            "volrot_reviews",
-            JSON.stringify(reviews)
-        );
-
-        loadAdminReviews();
-
-    }
-
-
-    // LOGOUT
-
-    function logout() {
-
-        localStorage.removeItem("volrot_admin");
-
-        window.location.href = "admin-login.html";
-
-    }
-
-
-    // INITIAL LOAD
-
-    loadBookings();
-
-    loadAdminReviews();
-
-</script>
-
-</body>
-</html>
+                const p = document
