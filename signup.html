@@ -1,1 +1,89 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOLROT | Create Account</title>
+    <link rel="stylesheet" href="style.css">
+</head>
 
+<body>
+
+<header>
+    <nav>
+        <a href="index.html" class="logo">VOLROT</a>
+        <a href="index.html" class="btn btn-outline">Back to Home</a>
+    </nav>
+</header>
+
+<section class="booking-section">
+
+    <div class="booking-wrapper">
+
+        <div class="section-title">
+            <h2>Create <span>Account</span></h2>
+            <p>Join VOLROT and find EV charging stations easily.</p>
+        </div>
+
+        <form id="signupForm">
+
+            <input
+                type="text"
+                id="signupName"
+                placeholder="Full Name"
+                required
+            >
+
+            <input
+                type="email"
+                id="signupEmail"
+                placeholder="Email Address"
+                required
+            >
+
+            <input
+                type="tel"
+                id="signupPhone"
+                placeholder="10-digit Mobile Number"
+                pattern="[0-9]{10}"
+                maxlength="10"
+                required
+            >
+
+            <input
+                type="password"
+                id="signupPassword"
+                placeholder="Create Password"
+                minlength="6"
+                required
+            >
+
+            <input
+                type="password"
+                id="confirmPassword"
+                placeholder="Confirm Password"
+                minlength="6"
+                required
+            >
+
+            <button type="submit">Create Account</button>
+
+        </form>
+
+        <p id="signupMessage"></p>
+
+        <p style="text-align:center; margin-top:20px; color:#8fa2b8;">
+            Already have an account?
+            <a href="login.html">Login Here</a>
+        </p>
+
+    </div>
+
+</section>
+
+<script src="auth.js"></script>
+
+</body>
+</html>
+```
