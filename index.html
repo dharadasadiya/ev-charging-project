@@ -1,232 +1,364 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GreenCharge EV Charging</title>
 
-<style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#f4f8f5;color:#222}
-header{background:#073d2b;color:white;padding:20px 7%;
-display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
-header h1{color:#7cff9a}
-nav a{color:white;text-decoration:none;margin:10px;font-weight:bold}
-.btn{background:#16a34a;color:white;border:0;padding:12px 20px;
-border-radius:7px;cursor:pointer;text-decoration:none}
-.hero{text-align:center;padding:85px 15px;background:#0b5138;color:white}
-.hero h2{font-size:40px;margin-bottom:15px}
-.hero p{margin-bottom:25px}
-.container{padding:45px 7%}
-h2{text-align:center;margin-bottom:25px;color:#075333}
-.search{display:flex;gap:10px;max-width:650px;margin:0 auto 30px}
-input,select,textarea{padding:12px;border:1px solid #ccc;
-border-radius:6px;width:100%;margin:7px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
-.card{background:white;padding:22px;border-radius:12px;
-box-shadow:0 3px 15px #0001}
-.card h3{color:#087443;margin-bottom:12px}
-.card p{margin:9px 0}
-.available{color:green;font-weight:bold}
-.busy{color:#d97706;font-weight:bold}
-.offline{color:red;font-weight:bold}
-form{max-width:550px;margin:auto;background:white;padding:25px;
-border-radius:12px;box-shadow:0 3px 15px #0001}
-footer{text-align:center;padding:25px;background:#073d2b;color:white}
-.star{color:orange;cursor:pointer;font-size:25px}
-#rating span{cursor:pointer}
-</style>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>VOLROT | EV Charging Network</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Leaflet Map -->
+    <link rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
 </head>
 
 <body>
 
+<!-- NAVBAR -->
+
 <header>
-<h1>⚡ GreenCharge</h1>
-<nav>
-<a href="#home">Home</a>
-<a href="#stations">Stations</a>
-<a href="#reviews">Reviews</a>
-<a href="#contact">Contact</a>
-<a href="admin.html" class="btn">Admin</a>
-</nav>
+    <div class="logo">
+        ⚡ VOLROT
+    </div>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#stations">Stations</a>
+        <a href="#booking">Booking</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#contact">Contact</a>
+    </nav>
+
+    <div class="nav-buttons">
+        <a href="login.html" class="login-btn">Login</a>
+        <a href="admin-login.html" class="admin-btn">Admin</a>
+    </div>
 </header>
 
-<section class="hero" id="home">
-<h2>Find Your EV Charging Station</h2>
-<p>Charge Smart. Drive Green. Save Environment.</p>
-<a href="#stations" class="btn">Find Charging Station</a>
+
+<!-- HERO SECTION -->
+
+<section id="home" class="hero">
+
+    <div class="hero-content">
+
+        <span class="tag">SMART ELECTRIC MOBILITY</span>
+
+        <h1>
+            Charge Your Journey.
+            <span>Drive The Future.</span>
+        </h1>
+
+        <p>
+            Find nearby EV charging stations,
+            check availability and book your
+            charging slot with VOLROT.
+        </p>
+
+        <a href="#stations" class="main-btn">
+            Find Charging Station →
+        </a>
+
+        <a href="#booking" class="second-btn">
+            Book Now
+        </a>
+
+    </div>
+
 </section>
 
-<section class="container" id="stations">
-<h2>Charging Stations</h2>
 
-<div class="search">
-<input type="text" id="searchCity" placeholder="Search city or station">
-<button class="btn" onclick="displayStations()">Search</button>
-</div>
+<!-- CITIES SECTION -->
 
-<div class="grid" id="stationContainer"></div>
+<section class="cities" id="stations">
+
+    <h2>Explore Charging Stations</h2>
+
+    <p>Select your city to find EV charging stations.</p>
+
+    <select id="citySelect">
+
+        <option value="Ahmedabad">Ahmedabad</option>
+        <option value="Rajkot">Rajkot</option>
+        <option value="Surendranagar">Surendranagar</option>
+        <option value="Bhuj">Bhuj</option>
+        <option value="Vadodara">Vadodara</option>
+        <option value="Hyderabad">Hyderabad</option>
+        <option value="Surat">Surat</option>
+        <option value="Jamnagar">Jamnagar</option>
+
+    </select>
+
+    <button onclick="findStations()">
+        Search Stations
+    </button>
+
+    <button onclick="getMyLocation()">
+        📍 Near Me
+    </button>
+
 </section>
 
-<section class="container" id="reviews">
-<h2>Customer Reviews</h2>
 
-<div class="grid" id="reviewContainer"></div>
+<!-- LIVE MAP -->
 
-<h2 style="margin-top:40px">Write Your Review</h2>
+<section class="map-section">
 
-<form id="reviewForm">
-<input id="userName" placeholder="Your Name" required>
+    <h2>Live EV Charging Map</h2>
 
-<select id="reviewStation" required>
-<option value="">Select Charging Station</option>
-</select>
+    <p>
+        Explore charging locations and find
+        stations near your current location.
+    </p>
 
-<div id="rating">
-<span class="star" data-value="1">★</span>
-<span class="star" data-value="2">★</span>
-<span class="star" data-value="3">★</span>
-<span class="star" data-value="4">★</span>
-<span class="star" data-value="5">★</span>
-</div>
+    <div id="map"></div>
 
-<textarea id="reviewText" placeholder="Write your review..." required></textarea>
-<button class="btn">Submit Review</button>
-<p id="reviewMessage"></p>
-</form>
 </section>
 
-<section class="container" id="contact">
-<h2>Contact Us</h2>
-<p style="text-align:center">GreenCharge EV Charging Network</p>
+
+<!-- STATION LIST -->
+
+<section class="station-section">
+
+    <h2>Charging Stations</h2>
+
+    <input
+        type="text"
+        id="stationSearch"
+        placeholder="Search charging station..."
+    >
+
+    <div id="stationList">
+
+        <p>Select a city to load mapped stations.</p>
+
+    </div>
+
 </section>
+
+
+<!-- FEATURES -->
+
+<section class="features">
+
+    <h2>Why Choose VOLROT?</h2>
+
+    <div class="feature-container">
+
+        <div class="feature-card">
+            <h3>📍 Live Map</h3>
+            <p>Explore EV charging locations.</p>
+        </div>
+
+        <div class="feature-card">
+            <h3>⚡ Availability</h3>
+            <p>Check reported charger status.</p>
+        </div>
+
+        <div class="feature-card">
+            <h3>📅 Easy Booking</h3>
+            <p>Send charging slot booking requests.</p>
+        </div>
+
+        <div class="feature-card">
+            <h3>🚗 Near Me</h3>
+            <p>Discover nearby charging stations.</p>
+        </div>
+
+        <div class="feature-card">
+            <h3>💳 Payment</h3>
+            <p>View charging payment information.</p>
+        </div>
+
+        <div class="feature-card">
+            <h3>🆘 Emergency</h3>
+            <p>Get quick emergency assistance.</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- BOOKING -->
+
+<section id="booking" class="booking">
+
+    <h2>Book Your Charging Slot</h2>
+
+    <form id="bookingForm">
+
+        <input
+            type="text"
+            id="customerName"
+            placeholder="Your Name"
+            required
+        >
+
+        <input
+            type="email"
+            id="customerEmail"
+            placeholder="Your Email"
+            required
+        >
+
+        <input
+            type="tel"
+            id="customerPhone"
+            placeholder="Mobile Number"
+            required
+        >
+
+        <select id="bookingCity" required>
+
+            <option value="">Select City</option>
+            <option>Ahmedabad</option>
+            <option>Rajkot</option>
+            <option>Surendranagar</option>
+            <option>Bhuj</option>
+            <option>Vadodara</option>
+            <option>Hyderabad</option>
+            <option>Surat</option>
+            <option>Jamnagar</option>
+
+        </select>
+
+        <input
+            type="date"
+            id="bookingDate"
+            required
+        >
+
+        <input
+            type="time"
+            id="bookingTime"
+            required
+        >
+
+        <button type="submit">
+            Submit Booking
+        </button>
+
+    </form>
+
+    <div id="bookingMessage"></div>
+
+</section>
+
+
+<!-- EMERGENCY -->
+
+<section class="emergency">
+
+    <h2>🆘 Emergency Assistance</h2>
+
+    <p>
+        Need urgent help during your EV journey?
+        Contact emergency services.
+    </p>
+
+    <a href="tel:112" class="emergency-btn">
+        CALL EMERGENCY 112
+    </a>
+
+    <button onclick="shareLocation()">
+        Share My Location
+    </button>
+
+</section>
+
+
+<!-- REVIEWS -->
+
+<section id="reviews" class="reviews">
+
+    <h2>Customer Reviews</h2>
+
+    <div id="reviewList">
+
+        <p>Be the first to share your experience!</p>
+
+    </div>
+
+    <h3>Write Your Review</h3>
+
+    <form id="reviewForm">
+
+        <input
+            type="text"
+            id="reviewName"
+            placeholder="Your Name"
+            required
+        >
+
+        <select id="reviewRating">
+
+            <option value="5">★★★★★ - Excellent</option>
+            <option value="4">★★★★ - Very Good</option>
+            <option value="3">★★★ - Good</option>
+            <option value="2">★★ - Average</option>
+            <option value="1">★ - Poor</option>
+
+        </select>
+
+        <textarea
+            id="reviewText"
+            placeholder="Write your experience..."
+            required
+        ></textarea>
+
+        <button type="submit">
+            Submit Review
+        </button>
+
+    </form>
+
+</section>
+
+
+<!-- CONTACT -->
+
+<section id="contact" class="contact">
+
+    <h2>Contact VOLROT</h2>
+
+    <p>Have questions? Get in touch with us.</p>
+
+    <h3>Dhara Dasadiya</h3>
+
+    <p>
+        Email:
+        <a href="mailto:dharadasadiya64@gmail.com">
+            dharadasadiya64@gmail.com
+        </a>
+    </p>
+
+</section>
+
+
+<!-- FOOTER -->
 
 <footer>
-<p>© 2026 GreenCharge EV Charging Network</p>
+
+    <h2>⚡ VOLROT</h2>
+
+    <p>Charge Smart. Drive Green.</p>
+
+    <p>© 2026 VOLROT. All Rights Reserved.</p>
+
+    <a href="admin-login.html">Admin Login</a>
+
 </footer>
 
-<script>
-const cities=[
-"Ahmedabad","Vadodara","Hyderabad","Kutch",
-"Rajkot","Surat","Gandhinagar","Anand","Surendranagar"
-];
 
-const initialStations=[
-{name:"GreenCharge Ahmedabad",city:"Ahmedabad",address:"SG Highway",type:"DC Fast Charger",count:5,price:15,status:"Available"},
-{name:"GreenCharge Vadodara",city:"Vadodara",address:"Alkapuri",type:"CCS2",count:4,price:16,status:"Available"},
-{name:"GreenCharge Hyderabad",city:"Hyderabad",address:"Hitech City",type:"DC Fast Charger",count:3,price:18,status:"Busy"},
-{name:"GreenCharge Kutch",city:"Kutch",address:"Bhuj",type:"AC",count:2,price:14,status:"Available"},
-{name:"GreenCharge Rajkot",city:"Rajkot",address:"Kalawad Road",type:"CCS2",count:4,price:15,status:"Available"},
-{name:"GreenCharge Surat",city:"Surat",address:"Adajan",type:"DC Fast Charger",count:5,price:17,status:"Available"},
-{name:"GreenCharge Gandhinagar",city:"Gandhinagar",address:"Infocity",type:"CCS2",count:3,price:16,status:"Available"},
-{name:"GreenCharge Anand",city:"Anand",address:"Vallabh Vidyanagar",type:"AC",count:2,price:14,status:"Busy"},
-{name:"GreenCharge Surendranagar",city:"Surendranagar",address:"Wadhwan Road",type:"AC",count:2,price:14,status:"Available"}
-];
+<!-- SCRIPTS -->
 
-if(!localStorage.getItem("gc_stations")){
-localStorage.setItem("gc_stations",JSON.stringify(initialStations));
-}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-function getStations(){
-return JSON.parse(localStorage.getItem("gc_stations")||"[]");
-}
+<script src="script.js"></script>
 
-function displayStations(){
-let search=document.getElementById("searchCity").value.toLowerCase();
-let stations=getStations().filter(s=>
-s.city.toLowerCase().includes(search)||
-s.name.toLowerCase().includes(search)
-);
-
-document.getElementById("stationContainer").innerHTML=stations.map((s,i)=>`
-<div class="card">
-<h3>${escapeHTML(s.name)}</h3>
-<p>📍 ${escapeHTML(s.city)}, ${escapeHTML(s.address)}</p>
-<p>⚡ ${escapeHTML(s.type)}</p>
-<p>🔌 ${Number(s.count)} Chargers</p>
-<p>💰 ₹${Number(s.price)}/kWh</p>
-<p class="${s.status==="Available"?"available":s.status==="Busy"?"busy":"offline"}">
-${escapeHTML(s.status)}
-</p>
-<button class="btn" onclick="bookStation(${getStations().indexOf(s)})">Book Now</button>
-</div>`).join("")||"<p>No stations found.</p>";
-
-let select=document.getElementById("reviewStation");
-select.innerHTML='<option value="">Select Charging Station</option>'+
-stations.map(s=>`<option value="${escapeHTML(s.name)}">${escapeHTML(s.name)}</option>`).join("");
-}
-
-function escapeHTML(value){
-return String(value??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
-}
-
-function bookStation(index){
-let stations=getStations();
-let s=stations[index];
-if(!s||s.status!=="Available"||s.count<=0){
-alert("Station is not available.");
-return;
-}
-let name=prompt("Enter your name:");
-if(!name||!name.trim())return;
-let date=prompt("Enter booking date and time (e.g. 2026-12-01 10:00):");
-if(!date)return;
-let bookings=JSON.parse(localStorage.getItem("gc_bookings")||"[]");
-bookings.push({name:name.trim(),station:s.name,date,status:"Pending"});
-localStorage.setItem("gc_bookings",JSON.stringify(bookings));
-alert("Booking request submitted!");
-}
-
-let selectedRating=0;
-document.querySelectorAll("#rating span").forEach(star=>{
-star.onclick=()=>{
-selectedRating=Number(star.dataset.value);
-document.querySelectorAll("#rating span").forEach(x=>{
-x.style.color=Number(x.dataset.value)<=selectedRating?"orange":"#aaa";
-});
-};
-});
-
-document.getElementById("reviewForm").onsubmit=e=>{
-e.preventDefault();
-if(!selectedRating){alert("Please select a rating.");return;}
-
-let reviews=JSON.parse(localStorage.getItem("gc_reviews")||"[]");
-reviews.push({
-id:Date.now(),
-name:document.getElementById("userName").value.trim(),
-station:document.getElementById("reviewStation").value,
-rating:selectedRating,
-text:document.getElementById("reviewText").value.trim(),
-approved:false
-});
-
-localStorage.setItem("gc_reviews",JSON.stringify(reviews));
-document.getElementById("reviewMessage").textContent=
-"Thank you! Your review is waiting for admin approval.";
-e.target.reset();
-selectedRating=0;
-document.querySelectorAll("#rating span").forEach(x=>x.style.color="orange");
-};
-
-function displayReviews(){
-let reviews=JSON.parse(localStorage.getItem("gc_reviews")||"[]");
-document.getElementById("reviewContainer").innerHTML=
-reviews.filter(r=>r.approved).map(r=>`
-<div class="card">
-<h3>${escapeHTML(r.name)}</h3>
-<p>${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</p>
-<p>${escapeHTML(r.station)}</p>
-<p>${escapeHTML(r.text)}</p>
-</div>`).join("")||"<p>No approved reviews yet.</p>";
-}
-
-displayStations();
-displayReviews();
-</script>
 </body>
 </html>
-```
