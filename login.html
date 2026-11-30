@@ -1,196 +1,62 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>VOLROT | User Login</title>
-
+    <title>VOLROT | Login</title>
     <link rel="stylesheet" href="style.css">
-
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #063b2b, #087c50);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .login-box {
-            width: 350px;
-            max-width: 85%;
-            background: white;
-            padding: 35px;
-            border-radius: 18px;
-            box-shadow: 0 10px 35px rgba(0,0,0,0.3);
-            text-align: center;
-        }
-
-        .logo {
-            font-size: 32px;
-            font-weight: bold;
-            color: #087c50;
-            margin-bottom: 5px;
-        }
-
-        .tagline {
-            color: #777;
-            margin-bottom: 25px;
-        }
-
-        .login-box h2 {
-            color: #064b35;
-        }
-
-        .login-box input {
-            width: 100%;
-            padding: 13px;
-            margin: 10px 0;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            box-sizing: border-box;
-            font-size: 15px;
-        }
-
-        .login-btn {
-            width: 100%;
-            padding: 14px;
-            background: #087c50;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            cursor: pointer;
-            margin-top: 15px;
-        }
-
-        .login-btn:hover {
-            background: #064b35;
-        }
-
-        .extra {
-            margin-top: 20px;
-            font-size: 14px;
-        }
-
-        .extra a {
-            color: #087c50;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        .message {
-            margin-top: 15px;
-            font-size: 14px;
-        }
-
-        .back-home {
-            display: block;
-            margin-top: 20px;
-            color: #087c50;
-            text-decoration: none;
-        }
-    </style>
 </head>
 
 <body>
 
-    <div class="login-box">
+<header>
+    <nav>
+        <a href="index.html" class="logo">VOLROT</a>
+        <a href="index.html" class="btn btn-outline">Back to Home</a>
+    </nav>
+</header>
 
-        <div class="logo">⚡ VOLROT</div>
+<section class="booking-section">
+    <div class="booking-wrapper">
 
-        <p class="tagline">Charge Smart. Drive Green.</p>
-
-        <h2>User Login</h2>
+        <div class="section-title">
+            <h2>Welcome <span>Back!</span></h2>
+            <p>Login to your VOLROT account</p>
+        </div>
 
         <form id="loginForm">
 
             <input
                 type="email"
-                id="email"
+                id="loginEmail"
                 placeholder="Enter your email"
                 required
             >
 
             <input
                 type="password"
-                id="password"
+                id="loginPassword"
                 placeholder="Enter your password"
                 required
             >
 
-            <button type="submit" class="login-btn">
-                Login
-            </button>
+            <button type="submit">Login</button>
 
         </form>
 
-        <p id="message" class="message"></p>
+        <p id="loginMessage"></p>
 
-        <div class="extra">
-            New User?
-            <a href="#" onclick="showRegister()">Create Account</a>
-        </div>
-
-        <a href="index.html" class="back-home">
-            ← Back to Home
-        </a>
+        <p style="text-align:center; margin-top:20px; color:#8fa2b8;">
+            Don't have an account?
+            <a href="signup.html">Create Account</a>
+        </p>
 
     </div>
+</section>
 
-    <script>
-
-        const form = document.getElementById("loginForm");
-
-        form.addEventListener("submit", function(event) {
-
-            event.preventDefault();
-
-            const email = document.getElementById("email").value;
-
-            const password = document.getElementById("password").value;
-
-            const message = document.getElementById("message");
-
-            // Demo login only
-            if (email && password.length >= 6) {
-
-                message.style.color = "green";
-
-                message.innerText =
-                    "Demo login successful!";
-
-                localStorage.setItem("volrot_user", email);
-
-                setTimeout(function() {
-
-                    window.location.href = "index.html";
-
-                }, 1200);
-
-            } else {
-
-                message.style.color = "red";
-
-                message.innerText =
-                    "Password must be at least 6 characters.";
-
-            }
-
-        });
-
-        function showRegister() {
-
-            alert(
-                "Registration feature will be added soon!"
-            );
-
-        }
-
-    </script>
+<script src="auth.js"></script>
 
 </body>
 </html>
+```
