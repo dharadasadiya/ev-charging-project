@@ -3,173 +3,68 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <title>VOLROT | EV Charging Network</title>
 
   <link rel="stylesheet" href="style.css">
-
-  <link
-    rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-  >
+  <link rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 
 <body>
 
-<!-- HEADER -->
-<header class="header">
-  <a href="#home" class="logo">VOL<span>ROT</span> ⚡</a>
+<header class="site-header">
+  <a class="brand" href="#home">VOL<span>ROT</span> ⚡</a>
 
   <nav>
     <a href="#home">Home</a>
-    <a href="#stations">Stations</a>
+    <a href="#stations">Find Stations</a>
     <a href="#booking">Booking</a>
-    <a href="#reviews">Reviews</a>
+    <a href="#payment">Payment</a>
     <a href="login.html">Login</a>
   </nav>
 </header>
 
-
-<!-- HERO -->
 <section class="hero" id="home">
+  <div class="hero-copy">
+    <span class="eyebrow">SMARTER CHARGING. BETTER JOURNEYS.</span>
 
-  <div class="hero-content">
-    <p class="tagline">POWER YOUR JOURNEY</p>
-
-    <h1>Find. Charge.<br><span>Drive.</span></h1>
+    <h1>Power your<br><em>next journey.</em></h1>
 
     <p>
-      Find EV charging stations, explore locations
-      and book your charging slot with VOLROT.
+      Discover EV charging locations,
+      explore stations and request your
+      charging slot with VOLROT.
     </p>
 
-    <a href="#stations" class="main-btn">Explore Stations</a>
+    <a class="button" href="#stations">
+      Explore Stations →
+    </a>
   </div>
 
-  <div class="hero-icon">⚡</div>
-
+  <div class="hero-art">
+    <div class="bolt">ϟ</div>
+    <h2>VOLROT ELECTRIC</h2>
+  </div>
 </section>
 
+<section class="stats">
+  <div><strong>08</strong><span>Target Cities</span></div>
+  <div><strong>24/7</strong><span>Online Access</span></div>
+  <div><strong>100%</strong><span>Electric Future</span></div>
+</section>
 
-<!-- STATIONS -->
 <section class="section" id="stations">
 
   <div class="section-heading">
-    <p class="tagline">FIND YOUR CHARGER</p>
-    <h2>EV Charging <span>Stations</span></h2>
-    <p>Choose your city and discover nearby charging stations.</p>
+    <div>
+      <span class="eyebrow">FIND YOUR NEXT CHARGE</span>
+      <h2>Charging stations <em>near you.</em></h2>
+    </div>
   </div>
 
-  <div class="city-search">
+  <div class="finder-bar">
 
     <select id="citySelect">
-      <option value="Ahmedabad">Ahmedabad</option>
-      <option value="Rajkot">Rajkot</option>
-      <option value="Surendranagar">Surendranagar</option>
-      <option value="Bhuj">Bhuj</option>
-      <option value="Vadodara">Vadodara</option>
-      <option value="Hyderabad">Hyderabad</option>
-      <option value="Surat">Surat</option>
-      <option value="Jamnagar">Jamnagar</option>
-    </select>
-
-    <button onclick="findStations()" class="main-btn">
-      Search Stations
-    </button>
-
-    <button onclick="getMyLocation()" class="location-btn">
-      📍 My Location
-    </button>
-
-  </div>
-
-
-  <div class="station-layout">
-
-    <!-- MAP -->
-    <div class="map-box">
-      <h3>📍 Charging Station Map</h3>
-      <p id="mapCity">Ahmedabad</p>
-
-      <div id="map"></div>
-    </div>
-
-
-    <!-- STATION LIST -->
-    <div class="station-box">
-
-      <h3>Available Locations</h3>
-
-      <input
-        type="text"
-        id="stationSearch"
-        placeholder="Search station or area..."
-      >
-
-      <div id="stationList">
-        <p class="loading">Loading charging stations...</p>
-      </div>
-
-    </div>
-
-  </div>
-
-</section>
-
-
-<!-- STATION DETAILS -->
-<section class="section" id="stationDetailsSection">
-
-  <div class="section-heading">
-    <h2>Station <span>Details</span></h2>
-    <p>Click on a station to see its location and details.</p>
-  </div>
-
-  <div id="stationDetails" class="details-box">
-    <p>Select a charging station to see its details here.</p>
-  </div>
-
-</section>
-
-
-<!-- BOOKING -->
-<section class="section booking-section" id="booking">
-
-  <div class="section-heading">
-    <p class="tagline">RESERVE YOUR SLOT</p>
-    <h2>Book Your <span>Charging</span></h2>
-    <p>Choose a station and reserve your charging time.</p>
-  </div>
-
-  <form id="bookingForm" class="booking-form">
-
-    <label>Your Name</label>
-    <input
-      type="text"
-      id="customerName"
-      placeholder="Enter your name"
-      required
-    >
-
-    <label>Email Address</label>
-    <input
-      type="email"
-      id="customerEmail"
-      placeholder="Enter your email"
-      required
-    >
-
-    <label>Mobile Number</label>
-    <input
-      type="tel"
-      id="customerPhone"
-      placeholder="Enter mobile number"
-      required
-    >
-
-    <label>Select City</label>
-    <select id="bookingCity" required>
-      <option value="">Select City</option>
       <option>Ahmedabad</option>
       <option>Rajkot</option>
       <option>Surendranagar</option>
@@ -180,145 +75,148 @@
       <option>Jamnagar</option>
     </select>
 
-    <label>Select Charging Station</label>
-    <select id="bookingStation" required>
-      <option value="">First select a station</option>
-    </select>
-
-    <label>Booking Date</label>
-    <input type="date" id="bookingDate" required>
-
-    <label>Booking Time</label>
-    <input type="time" id="bookingTime" required>
-
-    <label>Charging Amount (₹)</label>
-    <input
-      type="number"
-      id="bookingAmount"
-      placeholder="Enter amount"
-      min="1"
-      required
-    >
-
-    <button type="submit" class="main-btn">
-      Confirm Booking
+    <button class="button" id="searchCity">
+      Show Stations
     </button>
 
-    <p id="bookingMessage"></p>
+    <button class="button button-light" id="locateMe">
+      📍 My Location
+    </button>
 
-  </form>
-
-</section>
-
-
-<!-- PAYMENT -->
-<section class="section payment-section" id="payment">
-
-  <div class="section-heading">
-    <p class="tagline">SECURE PAYMENT</p>
-    <h2>UPI QR <span>Payment</span></h2>
-    <p>Scan the QR code using your UPI payment app.</p>
   </div>
 
-  <div class="payment-box">
+  <div class="map-layout">
 
-    <div id="paymentStatus">
-      <p>Complete your booking to continue to payment.</p>
+    <div class="map-wrap">
+      <div class="map-top">
+        <b>Charging Station Map</b>
+        <span id="mapStatus">Loading...</span>
+      </div>
+
+      <div id="map"></div>
     </div>
 
-    <div id="qrContainer"></div>
+    <aside class="station-panel">
 
-    <p id="paymentAmount"></p>
+      <h3 id="stationHeading">Ahmedabad</h3>
 
-    <p class="payment-note">
-      Payment will be enabled after the business UPI ID
-      and secure payment verification are configured.
-    </p>
+      <input
+        id="stationSearch"
+        class="search-input"
+        placeholder="Search station..."
+      >
 
+      <div id="stationList">
+        Loading stations...
+      </div>
+
+    </aside>
+
+  </div>
+
+  <div id="stationDetails" class="station-details">
+    Select a station to view details.
   </div>
 
 </section>
 
-
-<!-- REVIEWS -->
-<section class="section" id="reviews">
+<section class="section booking-section" id="booking">
 
   <div class="section-heading">
-    <p class="tagline">CUSTOMER FEEDBACK</p>
-    <h2>Customer <span>Reviews</span></h2>
+    <h2>Book Your <em>Charging Slot</em></h2>
   </div>
 
-  <form id="reviewForm" class="booking-form">
+  <form id="bookingForm" class="booking-grid">
 
-    <label>Your Name</label>
-    <input
-      type="text"
-      id="reviewName"
-      placeholder="Enter your name"
-      required
-    >
+    <label>Full Name
+      <input id="customerName" required>
+    </label>
 
-    <label>Rating</label>
-    <select id="reviewRating" required>
-      <option value="">Select Rating</option>
-      <option value="5">★★★★★ - Excellent</option>
-      <option value="4">★★★★ - Very Good</option>
-      <option value="3">★★★ - Good</option>
-      <option value="2">★★ - Average</option>
-      <option value="1">★ - Poor</option>
-    </select>
+    <label>Email
+      <input id="customerEmail" type="email" required>
+    </label>
 
-    <label>Your Review</label>
-    <textarea
-      id="reviewText"
-      placeholder="Write your experience..."
-      required
-    ></textarea>
+    <label>Mobile
+      <input id="customerPhone" type="tel" required>
+    </label>
 
-    <button type="submit" class="main-btn">
-      Submit Review
-    </button>
+    <label>City
+      <select id="bookingCity" required>
+        <option value="">Select City</option>
+        <option>Ahmedabad</option>
+        <option>Rajkot</option>
+        <option>Surendranagar</option>
+        <option>Bhuj</option>
+        <option>Vadodara</option>
+        <option>Hyderabad</option>
+        <option>Surat</option>
+        <option>Jamnagar</option>
+      </select>
+    </label>
+
+    <label class="full">Charging Station
+      <select id="bookingStation" required>
+        <option value="">Select Station</option>
+      </select>
+    </label>
+
+    <label>Date
+      <input id="bookingDate" type="date" required>
+    </label>
+
+    <label>Time
+      <input id="bookingTime" type="time" required>
+    </label>
+
+    <label>Vehicle
+      <input id="vehicleModel" required>
+    </label>
+
+    <label>Amount ₹
+      <input id="bookingAmount" type="number" min="1" required>
+    </label>
+
+    <div class="full form-footer">
+      <p id="bookingMessage"></p>
+      <button class="button" type="submit">
+        Confirm Booking →
+      </button>
+    </div>
 
   </form>
 
-  <div id="reviewList"></div>
+</section>
+
+<section class="section payment-section" id="payment">
+
+  <div>
+    <span class="eyebrow">SECURE PAYMENT</span>
+    <h2>UPI <em>Payment</em></h2>
+    <p>Add your verified UPI ID in script.js to generate a QR.</p>
+  </div>
+
+  <div class="payment-card">
+    <h3>VOLROT PAY</h3>
+    <p id="paymentStatus">UPI ID not configured</p>
+    <div id="qrContainer" class="qr-placeholder">
+      QR will appear here
+    </div>
+    <h2 id="paymentAmount">—</h2>
+  </div>
 
 </section>
 
-
-<!-- EMERGENCY -->
-<section class="emergency-section">
-
-  <h2>Need Emergency Help?</h2>
-
-  <p>Share your current location with your contacts.</p>
-
-  <button onclick="shareLocation()" class="main-btn">
-    Share My Location
-  </button>
-
-  <a href="tel:112" class="emergency-btn">
-    Call Emergency 112
-  </a>
-
+<section class="section">
+  <h2>My <em>Bookings</em></h2>
+  <div id="bookingHistory"></div>
 </section>
 
-
-<!-- FOOTER -->
-<footer class="footer">
-
+<footer>
   <h2>VOL<span>ROT</span> ⚡</h2>
-
-  <p>Smart EV Charging Network</p>
-
-  <p>Find your charger. Charge your future.</p>
-
-  <p>© 2026 VOLROT. All Rights Reserved.</p>
-
+  <p>Find. Charge. Drive.</p>
+  <small>© 2026 VOLROT</small>
 </footer>
 
-
-<!-- SCRIPTS -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
